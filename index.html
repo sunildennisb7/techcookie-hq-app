@@ -93,6 +93,18 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:12px;z-index:30}
 .toast.on{display:flex}.toast button{background:var(--mint);color:#0b0b0b;border:0;min-height:36px}
 #status{font-size:13px;color:var(--mute)}
+.wf{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,190px));gap:10px;margin-bottom:12px}
+.gig{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}
+.gig h3{font:600 17px/1.3 Inter,sans-serif}.gig h3 a{color:inherit}
+.gig .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.gig .x{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gig .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.gig .acts a,.gig .acts button{min-height:40px;font-size:14px;padding:0 12px;display:inline-flex;align-items:center;border-radius:10px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;background:var(--bg)}
+.gig .acts .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kinds{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.kinds button{flex:none;min-height:38px;font-size:14px;border-color:var(--line);font-weight:500}
+.kinds button[aria-pressed=true]{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+@media(max-width:760px){.wf{grid-template-columns:1fr 1fr}.wf input{grid-column:1/-1}}
 @media(min-width:700px){.ov{align-items:center}}
 @media(max-width:760px){.hero,.ai{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -103,7 +115,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
   <h1>Tech Cookie <span>HQ</span></h1>
   <span id="status">Saved on this device</span>
   <nav aria-label="Sections">
-    <a href="#home">Overview</a><a href="#pipeline">Pipeline</a><a href="#launch">Launch checklist</a><a href="#teaching">Teaching</a><a href="#services">Services</a><a href="#ideas">Income ideas</a><a href="#assistant">AI helper</a><a href="#settings">Settings</a>
+    <a href="#home">Overview</a><a href="#work">Find work</a><a href="#pipeline">Pipeline</a><a href="#launch">Launch checklist</a><a href="#teaching">Teaching</a><a href="#services">Services</a><a href="#ideas">Income ideas</a><a href="#assistant">AI helper</a><a href="#settings">Settings</a>
   </nav>
 </header>
 <main>
@@ -125,6 +137,19 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
     <div class="panel"><h3>Follow-ups</h3><ul class="plain" id="nextLeads"></ul></div>
     <div class="panel"><h3>Teaching</h3><ul class="plain" id="teachSum"></ul></div>
   </div>
+</section>
+
+<section data-v="work">
+  <div class="bar"><h2>Find work</h2><button class="ghost" id="wRefresh">Refresh</button></div>
+  <p class="note" id="wNote">Remote projects, gigs, contract and part-time roles and paid bounties, collected every 6 hours. Best matches for your skills come first.</p>
+  <div class="kinds" id="wKinds" role="group" aria-label="Kind of work"></div>
+  <div class="wf">
+    <input id="wQ" type="search" placeholder="Search, e.g. django, pentest, seo" aria-label="Search work">
+    <select id="wType" aria-label="Type"><option value="">All types</option><option value="gig">Projects and gigs</option><option value="role">Contract and part-time roles</option><option value="bounty">Paid bounties</option></select>
+    <select id="wDays" aria-label="Posted"><option value="">Any time</option><option value="1">Last 24 hours</option><option value="3">Last 3 days</option><option value="7">Last week</option></select>
+    <select id="wSort" aria-label="Sort"><option value="m">Best match</option><option value="d">Newest</option></select>
+  </div>
+  <div id="work"></div>
 </section>
 
 <section data-v="pipeline">
@@ -204,7 +229,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
   <div class="acts"><button type="button" class="del" id="dlgDel">Delete</button><button type="button" class="ghost" id="dlgX">Cancel</button><button class="pri">Save</button></div></form></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=2"></script>
+<script src="standalone.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -217,7 +242,7 @@ const S={
   services:{one:'service',f:[['name','Package','text'],['line','Line','sel',['Studio','Academy']],['price','Price','text'],['desc','What is included','area']]},
   streams:{one:'idea',f:[['name','Idea','text'],['group','Group','text'],['when','When','sel',['Now','Jan 2027','Check first','Later']],['status','Status','sel',['Not now','Exploring','Active']]]}
 };
-const D={leads:[],tasks:[],courses:[],services:[],streams:[]};
+const D={leads:[],tasks:[],courses:[],services:[],streams:[],gighide:[]};
 let settings={},db=null,loaded=false,view='home';
 
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -265,6 +290,7 @@ function render(){
   const f=$('ideaFilter').value,St=D.streams.filter(s=>!f||s.status===f),gs=[...new Set(St.map(s=>s.group||'Other'))];
   $('streams').innerHTML=St.length?gs.map(g=>`<div class="grp">${esc(g)}</div><div class="list">${St.filter(s=>(s.group||'Other')===g).map(s=>`<div class="item"><span class="chip${s.when==='Now'?' m':''}">${esc(s.when||'')}</span><div class="t">${esc(s.name)}</div><select data-st="${esc(s.id)}" aria-label="Status">${['Not now','Exploring','Active'].map(o=>`<option${o===(s.status||'Not now')?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}</div>`).join(''):empty('streams');
 
+  if(view==='work'&&window.W_ready)W.draw();
   if(document.activeElement!==$('aboutMe'))$('aboutMe').value=settings.aboutMe||'';
   // ai lead picker
   const cur=$('aiLead').value;
@@ -274,10 +300,11 @@ function render(){
 const empty=k=>`<div class="empty">${loaded?`No ${S[k].one}s yet.`:'Loading…'}<br><button class="pri" data-add="${k}" style="margin-top:12px">Add ${S[k].one}</button></div>`;
 
 // routing
-function go(){view=(location.hash.slice(1)||'home');if(!S[view]&&!['home','pipeline','launch','teaching','services','ideas','assistant','settings'].includes(view))view='home';
+function go(){view=(location.hash.slice(1)||'home');if(!S[view]&&!['home','work','pipeline','launch','teaching','services','ideas','assistant','settings'].includes(view))view='home';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',go);
+addEventListener('hashchange',()=>{if(view==='work')W.load()});
 
 // db
 const id=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
@@ -316,9 +343,59 @@ document.addEventListener('change',async e=>{const t=e.target;
   else if(t.id==='ideaFilter')render()});
 $('q').addEventListener('input',render);
 
+// Find work
+const W=(()=>{
+  const SRC={freelancer:'Freelancer.com',remotive:'Remotive',jobicy:'Jobicy',remoteok:'Remote OK',weworkremotely:'We Work Remotely',hn:'Hacker News',reddit:'Reddit',github:'GitHub bounty'};
+  const KINDS=['Software & web apps','Mobile apps','AI & automation','Web & e-commerce','Cyber security','Digital marketing','Video & content','Teaching & mentoring','Tech lead & consulting','Design'];
+  const TYPE={gig:'Project',role:'Contract / part-time',bounty:'Bounty'};
+  let data=null,at=0,busy=false,shown=60,kind=localStorage.getItem('hq-work-kind')||'';
+  try{const c=JSON.parse(localStorage.getItem('hq-gigs')||'null');if(c&&c.items){data=c;at=c.at||0}}catch{}
+  async function load(force){
+    if(busy||(!force&&Date.now()-at<10*60e3&&data))return draw();
+    if(!H.settings().githubToken){$('wNote').textContent='Add your GitHub token in Settings to load work.';return draw()}
+    busy=true;$('wRefresh').disabled=true;$('wRefresh').textContent='Loading…';
+    try{const f=await H.gh.readFile('app-data/gigs.json');
+      if(!f){$('wNote').textContent='No list yet. The finder runs every 6 hours; check back soon.';data=null}
+      else{data=JSON.parse(f.text);at=Date.now();try{localStorage.setItem('hq-gigs',JSON.stringify({...data,at}))}catch{}}}
+    catch(e){$('wNote').textContent='Could not load the work list ('+(e.code||e.message||'error')+'). Check Settings › Sync.'}
+    finally{busy=false;$('wRefresh').disabled=false;$('wRefresh').textContent='Refresh';draw()}}
+  const ago=d=>{const n=Math.round((today()-pd(d))/864e5);return n<=0?'Today':n===1?'Yesterday':n+' days ago'};
+  function list(){
+    if(!data)return[];const hid=new Set(D.gighide.map(h=>h.id));const q=$('wQ').value.trim().toLowerCase();
+    const t=$('wType').value,days=+$('wDays').value,cut=days?new Date(today()-days*864e5).toISOString().slice(0,10):'';
+    const r=data.items.filter(g=>!hid.has(safe(g.k))&&(!kind||g.g===kind)&&(!t||g.w===t)&&(!cut||g.d>=cut)&&(!q||(g.t+' '+g.x+' '+g.c).toLowerCase().includes(q)));
+    return $('wSort').value==='d'?r.sort((a,b)=>(b.d>a.d)-(b.d<a.d)||b.m-a.m):r.sort((a,b)=>b.m-a.m||(b.d>a.d)-(b.d<a.d))}
+  function draw(){
+    const all=data?data.items:[],hid=new Set(D.gighide.map(h=>h.id));
+    const cnt=k=>all.filter(g=>g.g===k&&!hid.has(safe(g.k))).length;
+    $('wKinds').innerHTML=`<button type="button" data-kind="" aria-pressed="${!kind}">All · ${all.filter(g=>!hid.has(safe(g.k))).length}</button>`+KINDS.map(k=>`<button type="button" data-kind="${esc(k)}" aria-pressed="${kind===k}">${esc(k)} · ${cnt(k)}</button>`).join('');
+    if(data&&data.updated){const u=new Date(data.updated);$('wNote').textContent=`Remote projects, gigs, contract and part-time roles and paid bounties. Last collected ${u.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}; new ones every 6 hours. Best matches for your skills come first.`}
+    const r=list();
+    $('work').innerHTML=!data?`<div class="empty">${busy?'Loading…':'No work list yet.'}</div>`:!r.length?'<div class="empty">Nothing matches these filters.</div>':
+      `<p class="note">${r.length} found</p><div class="list">${r.slice(0,shown).map(g=>`<article class="gig"><div class="chips"><span class="chip m">${esc(g.g)}</span><span class="chip">${esc(TYPE[g.w]||g.w)}</span>${g.p?`<span class="chip">${esc(g.p)}</span>`:''}<span class="due">${esc(ago(g.d))} · ${esc(SRC[g.s]||g.s)}${g.c?' · '+esc(g.c):''}</span></div>
+        <h3><a href="${esc(g.u)}" target="_blank" rel="noopener noreferrer">${esc(g.t)}</a></h3>${g.x?`<div class="x">${esc(g.x)}</div>`:''}
+        <div class="acts"><a href="${esc(g.u)}" target="_blank" rel="noopener noreferrer">Open</a><button type="button" class="pri" data-wbid="${esc(g.k)}">Write proposal</button><button type="button" data-wsave="${esc(g.k)}">Save as lead</button><button type="button" data-whide="${esc(g.k)}">Hide</button></div></article>`).join('')}</div>${r.length>shown?'<button class="ghost" id="wMore" style="margin-top:12px;width:100%">Show more</button>':''}`}
+  const safe=k=>String(k).replace(/[^a-zA-Z0-9_-]/g,'_');
+  const find=k=>data&&data.items.find(g=>g.k===k);
+  $('wKinds').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;kind=b.dataset.kind;localStorage.setItem('hq-work-kind',kind);shown=60;draw()};
+  ['wQ','wType','wDays','wSort'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;draw()}));
+  $('wRefresh').onclick=()=>load(true);
+  $('work').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.id==='wMore'){shown+=60;draw();return}
+    const g=find(b.dataset.wbid||b.dataset.wsave||b.dataset.whide);if(!g)return;
+    if(b.dataset.whide){await put('gighide',{id:safe(g.k),at:Date.now()});flash('Hidden',()=>del('gighide',safe(g.k)))}
+    else if(b.dataset.wsave){if(D.leads.some(l=>l.source===g.k)){flash('Already in your Pipeline');return}
+      await put('leads',{id:id(),name:(g.c&&!/client|poster|^r\//i.test(g.c)?g.c+': ':'')+g.t.slice(0,80),kind:'Client',need:g.t,stage:'New',value:'',next:'Send proposal',nextDate:'',contact:g.u,source:g.k,notes:`From Find work (${SRC[g.s]||g.s}${g.p?', '+g.p:''})\n${g.u}\n\n${g.x||''}`,created:Date.now()});flash('Saved to Pipeline')}
+    else{preset='gig';document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p==='gig'));$('aiLead').value='';
+      $('aiExtra').value=`The project: ${g.t}\nPosted on ${SRC[g.s]||g.s}${g.c?' by '+g.c:''}. ${g.p?'Budget: '+g.p+'. ':''}\nBrief: ${g.x||'(see the link)'}\nLink: ${g.u}`;
+      location.hash='#assistant';setTimeout(()=>$('aiGo').click(),50)}});
+  return{load,draw};
+})();
+
 // AI helper
 const P=[
  ['proposal','Project proposal for a lead','Write a short, friendly project proposal email to this lead: their need restated, what I will build, which of my packages fits with its price, a rough timeline in weeks, and a clear next step (a 30 minute call). Under 250 words.'],
+ ['gig','Proposal for a gig or project','Write a bid for this freelance project or role, to paste on the site. Open with their problem in one line, then how I would do it in 3 to 4 short steps, one relevant thing I have built, a rough timeline and a price range if it fits one of my packages, and one smart question about the brief. Friendly, specific, no hype, under 200 words.'],
  ['cold','First message to a possible client','Write a short first message (LinkedIn or email) to this person offering help. Mention one relevant thing I have built. No hype, under 120 words, end with a simple question.'],
  ['followup','Follow-up message','Write a polite, short follow-up message to this lead who has gone quiet, referring to what they needed. Under 90 words.'],
  ['post','LinkedIn post','Write a LinkedIn post in my voice sharing one practical lesson from leading a mobile app team or building web apps. Plain language, short lines, no hashtags spam (max 3), under 180 words.'],
@@ -358,7 +435,8 @@ $('sApply').onclick=()=>{try{H.applySetupCode($('sCode').value);$('sCode').value
 if(H.setupFromLink){$('sNote').textContent=H.setupFromLink instanceof Error?H.setupFromLink.message:'This device is now set up. Syncing…';fillS()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude?.hot?.snapshot?.(()=>({extra:$('aiExtra').value,preset}));
-const boot=d=>{if(d?.extra)$('aiExtra').value=d.extra;go();render();start()};
+window.W_ready=true;
+const boot=d=>{if(d?.extra)$('aiExtra').value=d.extra;go();render();start();if(view==='work')W.load()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot({});
 
 async function start(){
