@@ -63,6 +63,12 @@
       if (!res.ok) throw err("github_" + res.status);
       return res.json();
     },
+    async repoVisible() {
+      const s = settings();
+      const res = await fetch(`https://api.github.com/repos/${s.repo}`, { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${s.githubToken}` }, cache: "no-store" });
+      if (res.status === 401) throw err("bad_github_token", "GitHub token not accepted");
+      return res.ok;
+    },
     /** Returns {text, sha} or null if the file doesn't exist. */
     async readFile(path) {
       const meta = await this.req(`contents/${path}`);
@@ -74,7 +80,8 @@
     async writeFile(path, text, sha, message) {
       const body = { message, content: b64encode(text), ...(sha ? { sha } : {}) };
       const r = await this.req(`contents/${path}`, { method: "PUT", body: JSON.stringify(body) });
-      return r && r.content && r.content.sha;
+      if (!r) throw err("github_forbidden", "GitHub token can't write to this repo");
+      return r.content && r.content.sha;
     },
   };
 
@@ -201,6 +208,8 @@
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
           const file = await gh.readFile(SYNC_PATH);
+          // GitHub answers 404 both for a missing file and for a private repo the token can't see: tell them apart.
+          if (!file && !(await gh.repoVisible())) throw err("github_forbidden");
           let remote = {};
           if (file) { try { remote = JSON.parse(file.text).records || {}; } catch (e) { remote = {}; } }
           syncSha = file ? file.sha : null;
@@ -214,7 +223,7 @@
         } catch (e) {
           if (e.code === "conflict" && attempt < 2) continue;
           setStatus("error", e.code === "bad_github_token" ? "GitHub token not accepted. Check it in Settings."
-            : e.code === "github_forbidden" ? "Your GitHub token can't open the repo. It needs Contents: Read and write."
+            : e.code === "github_forbidden" ? "Your GitHub token can't open " + settings().repo + ". On GitHub, edit the token: add this repo under Repository access, with Contents: Read and write."
             : navigator.onLine === false ? "Offline. Changes are saved on this device and will sync later." : "Couldn't sync just now. Your changes are safe on this device.");
           return;
         }
