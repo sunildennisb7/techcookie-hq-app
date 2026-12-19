@@ -124,7 +124,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
   <h1>Tech Cookie <span>HQ</span></h1>
   <span id="status">Saved on this device</span>
   <nav aria-label="Sections">
-    <a href="#home">Overview</a><a href="#work">Find work</a><a href="#bids">Bids</a><a href="#pipeline">Pipeline</a><a href="#launch">Launch checklist</a><a href="#teaching">Teaching</a><a href="#services">Services</a><a href="#ideas">Income ideas</a><a href="#assistant">AI helper</a><a href="#settings">Settings</a>
+    <a href="#home">Overview</a><a href="#work">Find work</a><a href="#bids">Bids</a><a href="#messages">Messages</a><a href="#projects">Projects</a><a href="#pipeline">Pipeline</a><a href="#launch">Launch checklist</a><a href="#teaching">Teaching</a><a href="#services">Services</a><a href="#ideas">Income ideas</a><a href="#assistant">AI helper</a><a href="#settings">Settings</a>
   </nav>
 </header>
 <main>
@@ -138,6 +138,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
     </div>
     <div class="w">
       <div class="stat"><span>Launch checklist</span><b id="chkNum">0 of 0</b><div class="track"><i id="chkBar" style="width:0"></i></div></div>
+      <div class="stat"><span>Earned (paid projects)</span><b id="ovPaid">£0</b></div>
       <div class="stat"><span>Open pipeline value</span><b id="pipeNum">£0</b><div class="rows" id="pipeRows"></div></div>
     </div>
   </div>
@@ -167,6 +168,19 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
   <div class="bar"><h2>Bids</h2><a class="callbtn" id="callClaude" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer">Send approved bids to Claude</a></div>
   <p class="note">Every bid you draft. <b>Approved</b> bids wait for Claude. Press <b>Send approved bids to Claude</b> (keep Chrome open and signed in to the sites): Claude submits exactly the text, amount and days shown here, marks them Submitted and reports back in the HQ chat. Nothing is sent without your approval.</p>
   <div id="bids"></div>
+</section>
+
+<section data-v="messages">
+  <div class="bar"><h2>Messages</h2><a class="callbtn" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer">Check replies with Claude</a></div>
+  <p class="note">Client replies to your bids, from your email and the sites' inboxes. Draft an answer, approve it, and Claude sends exactly that text. Nothing is sent without your approval.</p>
+  <div id="msgs"></div>
+</section>
+
+<section data-v="projects">
+  <div class="bar"><h2>Projects</h2><a class="callbtn" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer">Ask Claude to work on projects</a><button class="pri" data-add="projects">Add project</button></div>
+  <p class="note">Work you've won. Tick off tasks, track the deadline and money. Set <b>Claude: work on it</b> and press the button: Claude builds it in a private GitHub repo and notes progress here. Set <b>Approve delivery</b> when you've checked it: Claude then sends the delivery message on the site. You get paid through the site.</p>
+  <div class="grid2" style="margin:0 0 16px"><div class="panel"><h3>Money</h3><div class="stat"><span>Paid so far</span><b id="moneyPaid">£0</b></div><div class="stat" style="margin-top:10px"><span>Still to be paid</span><b id="moneyDue">£0</b></div></div></div>
+  <div id="projs"></div>
 </section>
 
 <section data-v="pipeline">
@@ -255,12 +269,13 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
   <div class="fld"><label for="bidText">Proposal</label><textarea id="bidText"></textarea></div>
   <div class="bidrow"><div class="fld"><label for="bidAmt">Your bid (amount and currency)</label><input id="bidAmt" placeholder="e.g. $450 fixed or £25/hr"></div>
   <div class="fld"><label for="bidDays">Delivery (days)</label><input id="bidDays" type="number" min="1"></div></div>
+  <details id="bidEstBox"><summary style="cursor:pointer;font-weight:600;min-height:36px">How the price was worked out</summary><textarea id="bidEst" style="min-height:120px;font-size:14px" aria-label="Estimate breakdown"></textarea></details>
   <p class="note" id="bidNote" aria-live="polite"></p>
   <div class="acts"><button type="button" class="ghost" id="bidRedo">Redraft with AI</button><button type="button" class="ghost" id="bidCopy">Copy and open site</button><span style="flex:1"></span><button type="button" class="ghost" id="bidX">Close</button><button type="button" class="ghost" id="bidSave">Save draft</button><button type="button" class="pri" id="bidOk">Approve for Claude</button></div>
 </div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=10"></script>
+<script src="standalone.js?v=11"></script>
 <script src="sites.js?v=1"></script>
 <script>
 {
@@ -272,9 +287,10 @@ const S={
   tasks:{one:'task',f:[['title','Task','text'],['phase','When','sel',['Before Jan 2027','From Jan 2027','Later']],['due','Due','date'],['done','Done','chk']]},
   courses:{one:'course',f:[['title','Title','text'],['format','Format','sel',['Live cohort','Recorded','Workshop','Mentoring','Udemy']],['status','Status','sel',['Idea','Outline','Recording','Ready','Selling']],['language','Language','sel',['English','Telugu','Both']],['price','Price','text'],['students','Students','num'],['notes','Notes','area']]},
   services:{one:'service',f:[['name','Package','text'],['line','Line','sel',['Studio','Academy']],['price','Price','text'],['desc','What is included','area']]},
+  projects:{one:'project',f:[['title','Project','text'],['client','Client','text'],['site','Site','text'],['url','Link','text'],['price','Price agreed (e.g. £600)','text'],['paid','Paid so far (e.g. £300)','text'],['deadline','Deadline','date'],['status','Status','sel',['Starting','In progress','Claude: work on it','Client review','Approve delivery','Delivered','Paid','Cancelled']],['repo','Code repo (GitHub)','text'],['tasks','Tasks (one per line, [x] when done)','area'],['notes','Notes','area']]},
   streams:{one:'idea',f:[['name','Idea','text'],['group','Group','text'],['when','When','sel',['Now','Jan 2027','Check first','Later']],['status','Status','sel',['Not now','Exploring','Active']]]}
 };
-const D={leads:[],tasks:[],courses:[],services:[],streams:[],gighide:[],bids:[],found:[]};
+const D={leads:[],tasks:[],courses:[],services:[],streams:[],gighide:[],bids:[],found:[],messages:[],projects:[]};
 let settings={},db=null,loaded=false,view='home';
 
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -292,6 +308,7 @@ function render(){
   const T=D.tasks,dn=T.filter(t=>t.done).length;
   $('chkNum').textContent=`${dn} of ${T.length} done`;$('chkBar').style.width=(T.length?dn/T.length*100:0)+'%';
   const open=D.leads.filter(l=>!['Won','Lost'].includes(l.stage));
+  $('ovPaid').textContent=gbp(D.projects.filter(p=>p.status!=='Cancelled').reduce((a,p)=>a+money(p.paid),0));
   $('pipeNum').textContent=gbp(open.reduce((a,l)=>a+(+l.value||0),0));
   const cnt=STAGES.map(s=>D.leads.filter(l=>(l.stage||'New')===s).length),mx=Math.max(1,...cnt);
   $('pipeRows').innerHTML=STAGES.map((s,i)=>`<div class="row"><span>${s}</span><div class="track">${cnt[i]?`<i style="width:${cnt[i]/mx*100}%"></i>`:''}</div><span>${cnt[i]}</span></div>`).join('');
@@ -323,7 +340,7 @@ function render(){
   $('streams').innerHTML=St.length?gs.map(g=>`<div class="grp">${esc(g)}</div><div class="list">${St.filter(s=>(s.group||'Other')===g).map(s=>`<div class="item"><span class="chip${s.when==='Now'?' m':''}">${esc(s.when||'')}</span><div class="t">${esc(s.name)}</div><select data-st="${esc(s.id)}" aria-label="Status">${['Not now','Exploring','Active'].map(o=>`<option${o===(s.status||'Not now')?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}</div>`).join(''):empty('streams');
 
   if(view==='work'&&window.W_ready)W.draw();
-  if(window.W_ready)B.draw();
+  if(window.W_ready){B.draw();drawMsgs();drawProjs()}
   if(document.activeElement!==$('aboutMe'))$('aboutMe').value=settings.aboutMe||'';
   if(document.activeElement!==$('scanSites'))$('scanSites').value=settings.scanSites||SCAN_DEFAULT;
   if(window.W_ready)drawSites();
@@ -335,7 +352,7 @@ function render(){
 const empty=k=>`<div class="empty">${loaded?`No ${S[k].one}s yet.`:'Loading…'}<br><button class="pri" data-add="${k}" style="margin-top:12px">Add ${S[k].one}</button></div>`;
 
 // routing
-function go(){view=(location.hash.slice(1)||'home');if(!S[view]&&!['home','work','bids','pipeline','launch','teaching','services','ideas','assistant','settings'].includes(view))view='home';
+function go(){view=(location.hash.slice(1)||'home');if(!S[view]&&!['home','work','bids','messages','projects','pipeline','launch','teaching','services','ideas','assistant','settings'].includes(view))view='home';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',go);
@@ -430,27 +447,29 @@ const W=(()=>{
 const bidOf=k=>D.bids.find(b=>b.gk===k);
 const B=(()=>{
   let cur=null,ctl=null;
-  const STATUS=['Draft','Approved','Submitted','Won','Lost','Skipped'];
+  const STATUS=['Draft','Approved','Submitted','Replied','Won','Lost','Skipped'];
   const brief=g=>`Project: ${g.t}\nSite: ${W.SRC[g.s]||g.s}${g.c?', posted by '+g.c:''}\n${g.p?'Their budget: '+g.p+'\n':''}Brief: ${g.x||'(only the title is known)'}`;
   async function draft(g){
     const sample=await claude.use('sample');if(!sample){$('bidNote').textContent='AI not available.';return}
     ctl?.abort();ctl=new AbortController();$('bidNote').textContent='Drafting…';$('bidRedo').disabled=true;
     const svc=D.services.map(s=>`- ${s.name}: ${s.price}`).join('\n');
-    try{const r=await sample.json(`About me: ${ME()}\n\nMy packages:\n${svc||'(none)'}\n\n${brief(g)}\n\nWrite my bid for this project, to paste into the site's proposal box. Open with their problem in one line, then how I would do it in 3 to 4 short steps, one relevant thing I have built (only from About me), a realistic timeline, and one smart question about the brief. Friendly, specific, no hype, no placeholders, under 180 words, British English. Never invent clients, results or numbers about me.\nAlso suggest a competitive bid amount within or near their budget, in their currency and format (fixed or hourly), and delivery days.\nReply with JSON only: {"proposal": string, "amount": string, "days": number}`,{signal:ctl.signal,cache:false,onBusy:(n,w)=>{$('bidNote').textContent=`Google's free AI is busy. Trying again in ${w}s (${n} of 5)…`},onWait:w=>{$('bidNote').textContent=`Free AI limit: waiting ${w}s…`}});
-      if(cur&&cur.gk===g.k){$('bidText').value=r.proposal||'';if(!$('bidAmt').value)$('bidAmt').value=r.amount||'';if(!$('bidDays').value)$('bidDays').value=r.days||'';$('bidNote').textContent='Draft ready. Edit anything, then approve.'}}
+    try{const r=await sample.json(`About me: ${ME()}\n\nMy packages:\n${svc||'(none)'}\n\n${brief(g)}\n\nWrite my bid for this project, to paste into the site's proposal box. Open with their problem in one line, then how I would do it in 3 to 4 short steps, one relevant thing I have built (only from About me), a realistic timeline, and one smart question about the brief. Friendly, specific, no hype, no placeholders, under 180 words, British English. Never invent clients, results or numbers about me.\nThen estimate the work honestly: break it into 3 to 8 tasks with hours each (for an experienced full stack developer using AI tools), add 15% for testing and changes, and price it from my packages and a fair rate for the client's market (about £35/hr for UK and US clients, less for low-budget markets) while staying competitive with their budget. If their budget is far too low for the work, say so in "warning".\nReply with JSON only: {"proposal": string, "tasks": [{"task": string, "hours": number}], "hours": number, "amount": string (in their currency, fixed or hourly as they posted), "days": number, "warning": string}`,{signal:ctl.signal,cache:false,onBusy:(n,w)=>{$('bidNote').textContent=`Google's free AI is busy. Trying again in ${w}s (${n} of 5)…`},onWait:w=>{$('bidNote').textContent=`Free AI limit: waiting ${w}s…`}});
+      if(cur&&cur.gk===g.k){$('bidText').value=r.proposal||'';if(!$('bidAmt').value)$('bidAmt').value=r.amount||'';if(!$('bidDays').value)$('bidDays').value=r.days||'';
+        const est=(r.tasks||[]).map(t=>`- ${t.task}: ${t.hours}h`).join('\n');$('bidEst').value=(est?est+'\n':'')+(r.hours?`Total about ${r.hours}h including testing and changes. `:'')+(r.amount?`Bid ${r.amount}.`:'');
+        $('bidNote').textContent=r.warning?'Heads up: '+r.warning:'Draft ready. Check the estimate, edit anything, then approve.'}}
     catch(err){$('bidNote').textContent=err.code==='not_granted'?'Add your free Gemini key in Settings to draft with AI. You can still write it yourself.':err.code==='quota'?'Free AI limit reached for now. Try again in a minute.':err.code==='rate_limited'?'Google\'s free AI is overloaded right now. Try Redraft in a few minutes, or write it yourself.':err.code==='cancelled'?'':'Could not draft ('+(err.code||err.message)+'). Write it yourself or try again.'}
     finally{$('bidRedo').disabled=false}}
   function open(g){const b=bidOf(g.k);cur={gk:g.k,g,id:b?b.id:id()};
     $('bidT').textContent=g.t;$('bidMeta').innerHTML=`${esc(W.SRC[g.s]||g.s)}${g.p?' · budget '+esc(g.p):''} · <a href="${esc(g.u)}" target="_blank" rel="noopener noreferrer">Open project</a>${b?' · <span class="bst '+esc(b.status)+'">'+esc(b.status)+'</span>':''}`;
-    $('bidText').value=b?.proposal||'';$('bidAmt').value=b?.amount||'';$('bidDays').value=b?.days||'';$('bidNote').textContent='';
+    $('bidText').value=b?.proposal||'';$('bidEst').value=b?.estimate||'';$('bidAmt').value=b?.amount||'';$('bidDays').value=b?.days||'';$('bidNote').textContent='';
     $('bidOv').classList.add('on');if(!b?.proposal)draft(g);}
   const close=()=>{ctl?.abort();$('bidOv').classList.remove('on');cur=null};
   async function save(status){if(!cur)return;const g=cur.g,old=D.bids.find(b=>b.id===cur.id)||{};
-    const b={...old,id:cur.id,gk:g.k,title:g.t,url:g.u,site:W.SRC[g.s]||g.s,budget:g.p||'',proposal:$('bidText').value.trim(),amount:$('bidAmt').value.trim(),days:$('bidDays').value===''?'':+$('bidDays').value,status,updated:Date.now(),created:old.created||Date.now()};
+    const b={...old,id:cur.id,gk:g.k,title:g.t,url:g.u,site:W.SRC[g.s]||g.s,budget:g.p||'',proposal:$('bidText').value.trim(),estimate:$('bidEst').value.trim(),amount:$('bidAmt').value.trim(),days:$('bidDays').value===''?'':+$('bidDays').value,status,updated:Date.now(),created:old.created||Date.now()};
     if(status==='Approved'&&(!b.proposal||!b.amount)){$('bidNote').textContent='Add the proposal and your bid amount before approving.';return}
     await put('bids',b);close();flash(status==='Approved'?'Approved. Send it to Claude from the Bids tab.':'Draft saved')}
   $('bidX').onclick=close;$('bidOv').onclick=e=>{if(e.target.id==='bidOv')close()};
-  $('bidRedo').onclick=()=>{if(cur){$('bidAmt').value='';$('bidDays').value='';draft(cur.g)}};
+  $('bidRedo').onclick=()=>{if(cur){$('bidAmt').value='';$('bidDays').value='';$('bidEst').value='';draft(cur.g)}};
   $('bidSave').onclick=()=>save((D.bids.find(b=>b.id===cur?.id)||{}).status==='Approved'?'Approved':'Draft');
   $('bidOk').onclick=()=>save('Approved');
   $('bidCopy').onclick=async()=>{if(!cur)return;try{await navigator.clipboard.writeText($('bidText').value)}catch{};window.open(cur.g.u,'_blank','noopener');await save('Draft');flash('Proposal copied. Paste it on the site, then mark it Submitted in Bids.')};
@@ -460,9 +479,40 @@ const B=(()=>{
     $('bids').innerHTML=!L.length?'<div class="empty">No bids yet. Press Bid on a project in Find work.</div>':STATUS.map(st=>{const it=L.filter(b=>(b.status||'Draft')===st);return it.length?`<div class="grp">${st} · ${it.length}</div><div class="list">${it.map(b=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="t"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(b.title)}</a></div><div class="s">${esc(b.site)}${b.amount?' · bid '+esc(b.amount):''}${b.days?' · '+esc(b.days)+' days':''}${b.budget?' · budget '+esc(b.budget):''}${b.note?' · '+esc(b.note):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" data-bopen="${esc(b.id)}">Open</button><select data-bst="${esc(b.id)}" aria-label="Status">${STATUS.map(o=>`<option${o===(b.status||'Draft')?' selected':''}>${o}</option>`).join('')}</select></div></div>`).join('')}</div>`:''}).join('')}
   $('bids').addEventListener('click',e=>{const x=e.target.closest('[data-bopen]');if(!x)return;const b=D.bids.find(y=>y.id===x.dataset.bopen);if(!b)return;
     const g=W.find(b.gk)||{k:b.gk,t:b.title,u:b.url,s:'',p:b.budget,x:''};if(!W.SRC[g.s])g.s=b.site;open(g)});
-  $('bids').addEventListener('change',async e=>{const x=e.target.closest('[data-bst]');if(!x)return;const b=D.bids.find(y=>y.id===x.dataset.bst);if(b)await put('bids',{...b,status:x.value,updated:Date.now()})});
+  $('bids').addEventListener('change',async e=>{const x=e.target.closest('[data-bst]');if(!x)return;const b=D.bids.find(y=>y.id===x.dataset.bst);if(!b)return;await put('bids',{...b,status:x.value,updated:Date.now()});
+    if(x.value==='Won'&&!D.projects.some(p=>p.bidId===b.id)){await put('projects',{id:id(),bidId:b.id,title:b.title,client:'',site:b.site,url:b.url,price:b.amount||'',paid:'',deadline:'',status:'Starting',tasks:(b.estimate||'').split('\n').filter(l=>l.startsWith('- ')).map(l=>'[ ] '+l.slice(2)).join('\n'),notes:b.proposal?'What I promised:\n'+b.proposal:'',created:Date.now()});flash('Won! Added to Projects.')}});
   return{open,draw};
 })();
+
+// Messages
+const MSG_ST=['New','Draft','Approved','Sent','Done'];
+function drawMsgs(){if($('msgs').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;const L=[...D.messages].sort((a,b)=>MSG_ST.indexOf(a.status||'New')-MSG_ST.indexOf(b.status||'New')||(b.date||'').localeCompare(a.date||''));
+  $('msgs').innerHTML=!L.length?'<div class="empty">No replies yet. When clients answer your bids, they show up here.</div>':`<div class="list">${L.map(m=>`<article class="gig"><div class="chips"><span class="bst ${esc(m.status==='Approved'?'Approved':m.status==='Sent'?'Submitted':'')}">${esc(m.status||'New')}</span><span class="due">${esc(m.site||'')}${m.from?' · '+esc(m.from):''}${m.date?' · '+esc(fd(m.date.slice(0,10))):''}</span>${m.needsReply?'<span class="chip m">Needs a reply</span>':''}</div>
+    <h3>${m.url&&/^https:/.test(m.url)?`<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.subject||'Message')}</a>`:esc(m.subject||'Message')}</h3><div style="white-space:pre-wrap;font-size:14px">${esc((m.text||'').slice(0,1500))}</div>
+    <div class="fld" style="margin-top:6px"><label for="mr_${esc(m.id)}">Your reply</label><textarea id="mr_${esc(m.id)}" data-mtext="${esc(m.id)}" style="min-height:110px">${esc(m.draft||'')}</textarea></div>
+    <div class="acts"><button type="button" data-mdraft="${esc(m.id)}">Draft with AI</button><button type="button" data-msave="${esc(m.id)}">Save</button><button type="button" class="pri" data-mok="${esc(m.id)}">Approve for Claude to send</button><button type="button" data-mdone="${esc(m.id)}">Mark done</button></div></article>`).join('')}</div>`}
+$('msgs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const idv=b.dataset.mdraft||b.dataset.msave||b.dataset.mok||b.dataset.mdone;const m=D.messages.find(x=>x.id===idv);if(!m)return;const ta=$('mr_'+m.id);
+  if(b.dataset.msave){await put('messages',{...m,draft:ta.value,status:ta.value?'Draft':m.status});flash('Saved')}
+  else if(b.dataset.mok){if(!ta.value.trim()){flash('Write or draft the reply first');return}await put('messages',{...m,draft:ta.value,status:'Approved'});flash('Approved. Press Check replies with Claude to send it.')}
+  else if(b.dataset.mdone){await put('messages',{...m,status:'Done'})}
+  else{const sample=await claude.use('sample');if(!sample)return;b.disabled=true;b.textContent='Drafting…';const bid=D.bids.find(x=>x.id===m.bidId);
+    try{const r=await sample(`About me: ${ME()}\n\n${bid?`My bid: ${bid.title}\nI proposed: ${bid.proposal}\nAmount: ${bid.amount}, ${bid.days} days\n\n`:''}The client's message (${m.site||''}): ${m.text}\n\nWrite my reply to this client: answer their questions directly, confirm scope, price and timeline where relevant, suggest a clear next step. Friendly, professional, under 150 words, British English. Never invent facts about me or promise things not in my bid. Return only the reply.`,{cache:false,onText:({text})=>{ta.value=text}});ta.value=r.text;await put('messages',{...m,draft:r.text,status:'Draft'})}
+    catch(err){flash(err.code==='not_granted'?'Add your Gemini key in Settings':'AI is busy. Try again.')}finally{b.disabled=false;b.textContent='Draft with AI'}}});
+
+// Projects
+const money=v=>{const m=String(v||'').replace(/,/g,'').match(/([£$€₹])?\s?(\d+(?:\.\d+)?)\s?(k)?/i);if(!m)return 0;const n=+m[2]*(m[3]?1000:1);return Math.round(n*({'$':0.79,'€':0.84,'₹':0.0094}[m[1]]||1))};
+const P_ST=['Approve delivery','Claude: work on it','In progress','Starting','Client review','Delivered','Paid','Cancelled'];
+function drawProjs(){const L=[...D.projects].sort((a,b)=>P_ST.indexOf(a.status||'Starting')-P_ST.indexOf(b.status||'Starting')||(a.deadline||'9').localeCompare(b.deadline||'9'));
+  const live=D.projects.filter(p=>p.status!=='Cancelled');$('moneyPaid').textContent=gbp(live.reduce((a,p)=>a+money(p.paid),0));$('moneyDue').textContent=gbp(live.reduce((a,p)=>a+Math.max(0,money(p.price)-money(p.paid)),0));
+  $('projs').innerHTML=!L.length?'<div class="empty">No projects yet. When a bid is Won, it appears here.</div>':`<div class="list">${L.map(p=>{const t=(p.tasks||'').split('\n').filter(x=>x.trim());const dn=t.filter(x=>/^\[x\]/i.test(x.trim())).length;
+    return `<article class="gig"><div class="chips"><span class="bst ${p.status==='Paid'?'Won':p.status==='Delivered'?'Submitted':/Claude|Approve/.test(p.status||'')?'Approved':''}">${esc(p.status||'Starting')}</span><span class="due">${esc(p.site||'')}${p.client?' · '+esc(p.client):''}${p.price?' · '+esc(p.price):''}${p.paid?' · paid '+esc(p.paid):''}</span>${p.deadline?dueTag(p.deadline):''}</div>
+    <h3>${p.url&&/^https:/.test(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>`:esc(p.title)}</h3>
+    ${t.length?`<div class="track" style="height:8px"><i style="width:${dn/t.length*100}%"></i></div><ul class="plain" style="font-size:14px">${t.map((x,i)=>`<li><input type="checkbox" data-ptask="${esc(p.id)}:${i}" ${/^\[x\]/i.test(x.trim())?'checked':''} style="width:20px;height:20px;min-height:0" aria-label="Done"><span>${esc(x.trim().replace(/^\[[ x]\]\s*/i,''))}</span></li>`).join('')}</ul>`:''}
+    ${p.claudeNote?`<p class="note" style="white-space:pre-wrap">Claude: ${esc(p.claudeNote)}</p>`:''}${p.repo&&/^https:/.test(p.repo)?`<p class="note">Code: <a href="${esc(p.repo)}" target="_blank" rel="noopener noreferrer">${esc(p.repo)}</a></p>`:''}
+    <div class="acts"><button type="button" data-edit="projects:${esc(p.id)}">Edit</button><select data-pst="${esc(p.id)}" aria-label="Status">${S.projects.f.find(f=>f[0]==='status')[3].map(o=>`<option${o===(p.status||'Starting')?' selected':''}>${o}</option>`).join('')}</select></div></article>`}).join('')}</div>`}
+$('projs').addEventListener('change',async e=>{const x=e.target;
+  if(x.dataset.pst){const p=D.projects.find(y=>y.id===x.dataset.pst);if(p){await put('projects',{...p,status:x.value});if(x.value==='Claude: work on it')flash('Now press Ask Claude to work on projects.');if(x.value==='Approve delivery')flash('Press Ask Claude to work on projects to send the delivery.')}}
+  else if(x.dataset.ptask){const[pid,i]=x.dataset.ptask.split(':');const p=D.projects.find(y=>y.id===pid);if(!p)return;const t=(p.tasks||'').split('\n').filter(l=>l.trim());t[+i]=(x.checked?'[x] ':'[ ] ')+t[+i].trim().replace(/^\[[ x]\]\s*/i,'');await put('projects',{...p,tasks:t.join('\n')})}});
 
 // AI helper
 const P=[
