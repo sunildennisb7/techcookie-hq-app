@@ -275,7 +275,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 </div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=11"></script>
+<script src="standalone.js?v=12"></script>
 <script src="sites.js?v=1"></script>
 <script>
 {
@@ -538,7 +538,7 @@ $('aiGo').onclick=async()=>{const sample=await claude.use('sample');if(!sample){
   try{const r=await sample(prompt,{signal:ctl.signal,cache:false,onText:({text})=>{$('aiOut').textContent=text}});$('aiOut').textContent=r.text;$('aiNote').textContent='Draft. Read it over before you send it.'}
   catch(err){$('aiOut').textContent=err.code==='not_granted'?'Add your free Gemini key in Settings, then try again.':err.code==='quota'?(err.daily?'Your free Google AI limit for today is used up. Try again tomorrow.':'Google\'s free AI allows only a few requests a minute. Wait a minute and try again.'):err.code==='rate_limited'?'Google\'s AI is very busy right now. Try again in a few minutes.':err.code==='offline'||err.code==='interrupted'?'The connection dropped. Keep the app open and try again.':'Couldn\'t finish ('+(err.code||'')+'). '+(err.message||'')}
   finally{$('aiGo').disabled=false}};
-const SCAN_DEFAULT=['https://www.upwork.com/nx/search/jobs/?q=django%20OR%20%22react%20native%22%20OR%20fastapi&sort=recency','https://www.upwork.com/nx/search/jobs/?q=penetration%20testing%20OR%20%22security%20audit%22&sort=recency','https://www.peopleperhour.com/freelance-jobs/technology-programming','https://www.guru.com/d/jobs/c/programming-development/'].join('\n');
+const SCAN_DEFAULT=['https://www.upwork.com/nx/search/jobs/?q=django&sort=recency','https://www.upwork.com/nx/search/jobs/?q=react%20native&sort=recency','https://www.upwork.com/nx/search/jobs/?q=fastapi&sort=recency','https://www.upwork.com/nx/search/jobs/?q=penetration%20testing&sort=recency','https://www.peopleperhour.com/freelance-jobs/technology-programming','https://www.guru.com/d/jobs/c/programming-development/'].join('\n');
 $('scanSave').onclick=async()=>{const v=$('scanSites').value.split('\n').map(x=>x.trim()).filter(x=>!x||x.startsWith('#')||/^https:\/\//.test(x)).join('\n');settings={...settings,scanSites:v};$('scanSites').value=v;if(db)await db.doc('settings/main').set(settings);flash('Sites saved')};
 $('scanReset').onclick=()=>{$('scanSites').value=SCAN_DEFAULT};
 function drawSites(){const G=window.HQ_SITES||[];const lines=(settings.scanSites||SCAN_DEFAULT).split('\n').map(x=>x.trim());
