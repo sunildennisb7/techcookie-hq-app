@@ -1,5 +1,5 @@
 /* Offline support: the app shell is cached; your data and AI calls always go to the network. */
-const CACHE = "techcookie-hq-v12";
+const CACHE = "techcookie-hq-v13";
 const SHELL = ["./", "index.html", "standalone.js", "sites.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 
