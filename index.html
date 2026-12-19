@@ -104,6 +104,10 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 .kinds{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
 .kinds button{flex:none;min-height:38px;font-size:14px;border-color:var(--line);font-weight:500}
 .kinds button[aria-pressed=true]{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+.bidrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bst{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.bst.Approved{background:#ffe9a8;color:#0b0b0b;border-color:#ffe9a8}.bst.Submitted{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}.bst.Won{background:#0b0b0b;color:#b8f5d0}
+#bidOv .dlg{width:min(720px,100%)}#bidText{min-height:260px}
 @media(max-width:760px){.wf{grid-template-columns:1fr 1fr}.wf input{grid-column:1/-1}}
 @media(min-width:700px){.ov{align-items:center}}
 @media(max-width:760px){.hero,.ai{grid-template-columns:minmax(0,1fr)}}
@@ -115,7 +119,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
   <h1>Tech Cookie <span>HQ</span></h1>
   <span id="status">Saved on this device</span>
   <nav aria-label="Sections">
-    <a href="#home">Overview</a><a href="#work">Find work</a><a href="#pipeline">Pipeline</a><a href="#launch">Launch checklist</a><a href="#teaching">Teaching</a><a href="#services">Services</a><a href="#ideas">Income ideas</a><a href="#assistant">AI helper</a><a href="#settings">Settings</a>
+    <a href="#home">Overview</a><a href="#work">Find work</a><a href="#bids">Bids</a><a href="#pipeline">Pipeline</a><a href="#launch">Launch checklist</a><a href="#teaching">Teaching</a><a href="#services">Services</a><a href="#ideas">Income ideas</a><a href="#assistant">AI helper</a><a href="#settings">Settings</a>
   </nav>
 </header>
 <main>
@@ -151,6 +155,12 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
     <select id="wSort" aria-label="Sort"><option value="m">Best match</option><option value="d">Newest</option></select>
   </div>
   <div id="work"></div>
+</section>
+
+<section data-v="bids">
+  <div class="bar"><h2>Bids</h2></div>
+  <p class="note">Every bid you draft. <b>Approved</b> bids wait for Claude: say "submit my approved bids" in the HQ chat with the sites open in Chrome, and Claude submits exactly the text, amount and days shown here. Nothing is sent without your approval.</p>
+  <div id="bids"></div>
 </section>
 
 <section data-v="pipeline">
@@ -228,9 +238,17 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 
 <div class="ov" id="ov"><form class="dlg" id="dlg"><h3 id="dlgT" style="margin-bottom:14px"></h3><div id="dlgF"></div>
   <div class="acts"><button type="button" class="del" id="dlgDel">Delete</button><button type="button" class="ghost" id="dlgX">Cancel</button><button class="pri">Save</button></div></form></div>
+<div class="ov" id="bidOv"><div class="dlg" role="dialog" aria-labelledby="bidT">
+  <h3 id="bidT" style="margin-bottom:6px"></h3><p class="note" id="bidMeta" style="margin:0 0 12px"></p>
+  <div class="fld"><label for="bidText">Proposal</label><textarea id="bidText"></textarea></div>
+  <div class="bidrow"><div class="fld"><label for="bidAmt">Your bid (amount and currency)</label><input id="bidAmt" placeholder="e.g. $450 fixed or £25/hr"></div>
+  <div class="fld"><label for="bidDays">Delivery (days)</label><input id="bidDays" type="number" min="1"></div></div>
+  <p class="note" id="bidNote" aria-live="polite"></p>
+  <div class="acts"><button type="button" class="ghost" id="bidRedo">Redraft with AI</button><button type="button" class="ghost" id="bidCopy">Copy and open site</button><span style="flex:1"></span><button type="button" class="ghost" id="bidX">Close</button><button type="button" class="ghost" id="bidSave">Save draft</button><button type="button" class="pri" id="bidOk">Approve for Claude</button></div>
+</div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=4"></script>
+<script src="standalone.js?v=5"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -243,7 +261,7 @@ const S={
   services:{one:'service',f:[['name','Package','text'],['line','Line','sel',['Studio','Academy']],['price','Price','text'],['desc','What is included','area']]},
   streams:{one:'idea',f:[['name','Idea','text'],['group','Group','text'],['when','When','sel',['Now','Jan 2027','Check first','Later']],['status','Status','sel',['Not now','Exploring','Active']]]}
 };
-const D={leads:[],tasks:[],courses:[],services:[],streams:[],gighide:[]};
+const D={leads:[],tasks:[],courses:[],services:[],streams:[],gighide:[],bids:[],found:[]};
 let settings={},db=null,loaded=false,view='home';
 
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -292,6 +310,7 @@ function render(){
   $('streams').innerHTML=St.length?gs.map(g=>`<div class="grp">${esc(g)}</div><div class="list">${St.filter(s=>(s.group||'Other')===g).map(s=>`<div class="item"><span class="chip${s.when==='Now'?' m':''}">${esc(s.when||'')}</span><div class="t">${esc(s.name)}</div><select data-st="${esc(s.id)}" aria-label="Status">${['Not now','Exploring','Active'].map(o=>`<option${o===(s.status||'Not now')?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}</div>`).join(''):empty('streams');
 
   if(view==='work'&&window.W_ready)W.draw();
+  if(window.W_ready)B.draw();
   if(document.activeElement!==$('aboutMe'))$('aboutMe').value=settings.aboutMe||'';
   // ai lead picker
   const cur=$('aiLead').value;
@@ -301,7 +320,7 @@ function render(){
 const empty=k=>`<div class="empty">${loaded?`No ${S[k].one}s yet.`:'Loading…'}<br><button class="pri" data-add="${k}" style="margin-top:12px">Add ${S[k].one}</button></div>`;
 
 // routing
-function go(){view=(location.hash.slice(1)||'home');if(!S[view]&&!['home','work','pipeline','launch','teaching','services','ideas','assistant','settings'].includes(view))view='home';
+function go(){view=(location.hash.slice(1)||'home');if(!S[view]&&!['home','work','bids','pipeline','launch','teaching','services','ideas','assistant','settings'].includes(view))view='home';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',go);
@@ -346,7 +365,7 @@ $('q').addEventListener('input',render);
 
 // Find work
 const W=(()=>{
-  const SRC={freelancer:'Freelancer.com',remotive:'Remotive',jobicy:'Jobicy',remoteok:'Remote OK',weworkremotely:'We Work Remotely',hn:'Hacker News',reddit:'Reddit',github:'GitHub bounty',himalayas:'Himalayas',workingnomads:'Working Nomads',contractsfinder:'UK Contracts Finder'};
+  const SRC={found:'Found in Chrome',upwork:'Upwork',peopleperhour:'PeoplePerHour',guru:'Guru',freelancer:'Freelancer.com',remotive:'Remotive',jobicy:'Jobicy',remoteok:'Remote OK',weworkremotely:'We Work Remotely',hn:'Hacker News',reddit:'Reddit',github:'GitHub bounty',himalayas:'Himalayas',workingnomads:'Working Nomads',contractsfinder:'UK Contracts Finder'};
   const KINDS=['Software & web apps','Mobile apps','AI & automation','Web & e-commerce','Cyber security','Digital marketing','Video & content','Teaching & mentoring','Tech lead & consulting','Design'];
   const TYPE={gig:'Project',role:'Contract / part-time',bounty:'Bounty',tender:'UK tender'};
   let data=null,at=0,busy=false,shown=60,kind=localStorage.getItem('hq-work-kind')||'';
@@ -362,22 +381,23 @@ const W=(()=>{
     finally{busy=false;$('wRefresh').disabled=false;$('wRefresh').textContent='Refresh';draw()}}
   const ago=d=>{const n=Math.round((today()-pd(d))/864e5);return n<=0?'Today':n===1?'Yesterday':n+' days ago'};
   function list(){
-    if(!data)return[];const hid=new Set(D.gighide.map(h=>h.id));const q=$('wQ').value.trim().toLowerCase();
+    if(!data&&!D.found.length)return[];const hid=new Set(D.gighide.map(h=>h.id));const q=$('wQ').value.trim().toLowerCase();
     const t=$('wType').value,bud=+$('wBudget').value,days=+$('wDays').value,cut=days?new Date(today()-days*864e5).toISOString().slice(0,10):'';
-    const r=data.items.filter(g=>!hid.has(safe(g.k))&&(!kind||g.g===kind)&&(!t||g.w===t)&&(!bud||(g.v||0)>=bud)&&(!cut||g.d>=cut)&&(!q||(g.t+' '+g.x+' '+g.c).toLowerCase().includes(q)));
+    const r=items().filter(g=>!hid.has(safe(g.k))&&(!kind||g.g===kind)&&(!t||g.w===t)&&(!bud||(g.v||0)>=bud)&&(!cut||g.d>=cut)&&(!q||(g.t+' '+g.x+' '+g.c).toLowerCase().includes(q)));
     return $('wSort').value==='d'?r.sort((a,b)=>(b.d>a.d)-(b.d<a.d)||b.m-a.m):r.sort((a,b)=>b.m-a.m||(b.d>a.d)-(b.d<a.d))}
   function draw(){
-    const all=data?data.items:[],hid=new Set(D.gighide.map(h=>h.id));
+    const all=items(),hid=new Set(D.gighide.map(h=>h.id));
     const cnt=k=>all.filter(g=>g.g===k&&!hid.has(safe(g.k))).length;
     $('wKinds').innerHTML=`<button type="button" data-kind="" aria-pressed="${!kind}">All · ${all.filter(g=>!hid.has(safe(g.k))).length}</button>`+KINDS.map(k=>`<button type="button" data-kind="${esc(k)}" aria-pressed="${kind===k}">${esc(k)} · ${cnt(k)}</button>`).join('');
     if(data&&data.updated){const u=new Date(data.updated);$('wNote').textContent=`Remote projects, gigs, contract and part-time roles and paid bounties. Last collected ${u.toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}; new ones every 6 hours. Best matches for your skills come first.`}
     const r=list();
-    $('work').innerHTML=!data?`<div class="empty">${busy?'Loading…':'No work list yet.'}</div>`:!r.length?'<div class="empty">Nothing matches these filters.</div>':
+    $('work').innerHTML=!all.length?`<div class="empty">${busy?'Loading…':'No work list yet.'}</div>`:!r.length?'<div class="empty">Nothing matches these filters.</div>':
       `<p class="note">${r.length} found</p><div class="list">${r.slice(0,shown).map(g=>`<article class="gig"><div class="chips"><span class="chip m">${esc(g.g)}</span><span class="chip">${esc(TYPE[g.w]||g.w)}</span>${g.p?`<span class="chip">${esc(g.p)}</span>`:''}<span class="due">${esc(ago(g.d))} · ${esc(SRC[g.s]||g.s)}${g.c?' · '+esc(g.c):''}</span></div>
         <h3><a href="${esc(g.u)}" target="_blank" rel="noopener noreferrer">${esc(g.t)}</a></h3>${g.x?`<div class="x">${esc(g.x)}</div>`:''}
-        <div class="acts"><a href="${esc(g.u)}" target="_blank" rel="noopener noreferrer">Open</a><button type="button" class="pri" data-wbid="${esc(g.k)}">Write proposal</button><button type="button" data-wsave="${esc(g.k)}">Save as lead</button><button type="button" data-whide="${esc(g.k)}">Hide</button></div></article>`).join('')}</div>${r.length>shown?'<button class="ghost" id="wMore" style="margin-top:12px;width:100%">Show more</button>':''}`}
+        <div class="acts"><a href="${esc(g.u)}" target="_blank" rel="noopener noreferrer">Open</a><button type="button" class="pri" data-wbid="${esc(g.k)}">${bidOf(g.k)?'Bid · '+esc(bidOf(g.k).status):'Bid'}</button><button type="button" data-wsave="${esc(g.k)}">Save as lead</button><button type="button" data-whide="${esc(g.k)}">Hide</button></div></article>`).join('')}</div>${r.length>shown?'<button class="ghost" id="wMore" style="margin-top:12px;width:100%">Show more</button>':''}`}
   const safe=k=>String(k).replace(/[^a-zA-Z0-9_-]/g,'_');
-  const find=k=>data&&data.items.find(g=>g.k===k);
+  const items=()=>[...D.found.map(f=>({k:f.k||('found:'+f.id),t:f.t||'',c:f.c||'',u:f.u||'',s:f.s||'found',p:f.p||'',d:f.d||new Date().toISOString().slice(0,10),g:f.g||'Software & web apps',w:f.w||'gig',l:f.l||'',m:+f.m||0,v:+f.v||0,x:f.x||''})),...(data?data.items:[])];
+  const find=k=>items().find(g=>g.k===k);
   $('wKinds').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;kind=b.dataset.kind;localStorage.setItem('hq-work-kind',kind);shown=60;draw()};
   ['wQ','wType','wBudget','wDays','wSort'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;draw()}));
   $('wRefresh').onclick=()=>load(true);
@@ -387,10 +407,45 @@ const W=(()=>{
     if(b.dataset.whide){await put('gighide',{id:safe(g.k),at:Date.now()});flash('Hidden',()=>del('gighide',safe(g.k)))}
     else if(b.dataset.wsave){if(D.leads.some(l=>l.source===g.k)){flash('Already in your Pipeline');return}
       await put('leads',{id:id(),name:(g.c&&!/client|poster|^r\//i.test(g.c)?g.c+': ':'')+g.t.slice(0,80),kind:'Client',need:g.t,stage:'New',value:'',next:'Send proposal',nextDate:'',contact:g.u,source:g.k,notes:`From Find work (${SRC[g.s]||g.s}${g.p?', '+g.p:''})\n${g.u}\n\n${g.x||''}`,created:Date.now()});flash('Saved to Pipeline')}
-    else{preset='gig';document.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p==='gig'));$('aiLead').value='';
-      $('aiExtra').value=`The project: ${g.t}\nPosted on ${SRC[g.s]||g.s}${g.c?' by '+g.c:''}. ${g.p?'Budget: '+g.p+'. ':''}\nBrief: ${g.x||'(see the link)'}\nLink: ${g.u}`;
-      location.hash='#assistant';setTimeout(()=>$('aiGo').click(),50)}});
-  return{load,draw};
+    else B.open(g)});
+  return{load,draw,find,SRC};
+})();
+
+// Bids
+const bidOf=k=>D.bids.find(b=>b.gk===k);
+const B=(()=>{
+  let cur=null,ctl=null;
+  const STATUS=['Draft','Approved','Submitted','Won','Lost','Skipped'];
+  const brief=g=>`Project: ${g.t}\nSite: ${W.SRC[g.s]||g.s}${g.c?', posted by '+g.c:''}\n${g.p?'Their budget: '+g.p+'\n':''}Brief: ${g.x||'(only the title is known)'}`;
+  async function draft(g){
+    const sample=await claude.use('sample');if(!sample){$('bidNote').textContent='AI not available.';return}
+    ctl?.abort();ctl=new AbortController();$('bidNote').textContent='Drafting…';$('bidRedo').disabled=true;
+    const svc=D.services.map(s=>`- ${s.name}: ${s.price}`).join('\n');
+    try{const r=await sample.json(`About me: ${ME()}\n\nMy packages:\n${svc||'(none)'}\n\n${brief(g)}\n\nWrite my bid for this project, to paste into the site's proposal box. Open with their problem in one line, then how I would do it in 3 to 4 short steps, one relevant thing I have built (only from About me), a realistic timeline, and one smart question about the brief. Friendly, specific, no hype, no placeholders, under 180 words, British English. Never invent clients, results or numbers about me.\nAlso suggest a competitive bid amount within or near their budget, in their currency and format (fixed or hourly), and delivery days.\nReply with JSON only: {"proposal": string, "amount": string, "days": number}`,{signal:ctl.signal,cache:false});
+      if(cur&&cur.gk===g.k){$('bidText').value=r.proposal||'';if(!$('bidAmt').value)$('bidAmt').value=r.amount||'';if(!$('bidDays').value)$('bidDays').value=r.days||'';$('bidNote').textContent='Draft ready. Edit anything, then approve.'}}
+    catch(err){$('bidNote').textContent=err.code==='not_granted'?'Add your free Gemini key in Settings to draft with AI. You can still write it yourself.':err.code==='quota'?'Free AI limit reached for now. Try again in a minute.':'Could not draft ('+(err.code||err.message)+'). Write it yourself or try again.'}
+    finally{$('bidRedo').disabled=false}}
+  function open(g){const b=bidOf(g.k);cur={gk:g.k,g,id:b?b.id:id()};
+    $('bidT').textContent=g.t;$('bidMeta').innerHTML=`${esc(W.SRC[g.s]||g.s)}${g.p?' · budget '+esc(g.p):''} · <a href="${esc(g.u)}" target="_blank" rel="noopener noreferrer">Open project</a>${b?' · <span class="bst '+esc(b.status)+'">'+esc(b.status)+'</span>':''}`;
+    $('bidText').value=b?.proposal||'';$('bidAmt').value=b?.amount||'';$('bidDays').value=b?.days||'';$('bidNote').textContent='';
+    $('bidOv').classList.add('on');if(!b?.proposal)draft(g);}
+  const close=()=>{ctl?.abort();$('bidOv').classList.remove('on');cur=null};
+  async function save(status){if(!cur)return;const g=cur.g,old=D.bids.find(b=>b.id===cur.id)||{};
+    const b={...old,id:cur.id,gk:g.k,title:g.t,url:g.u,site:W.SRC[g.s]||g.s,budget:g.p||'',proposal:$('bidText').value.trim(),amount:$('bidAmt').value.trim(),days:$('bidDays').value===''?'':+$('bidDays').value,status,updated:Date.now(),created:old.created||Date.now()};
+    if(status==='Approved'&&(!b.proposal||!b.amount)){$('bidNote').textContent='Add the proposal and your bid amount before approving.';return}
+    await put('bids',b);close();flash(status==='Approved'?'Approved. Claude can submit it when you ask.':'Draft saved')}
+  $('bidX').onclick=close;$('bidOv').onclick=e=>{if(e.target.id==='bidOv')close()};
+  $('bidRedo').onclick=()=>{if(cur){$('bidAmt').value='';$('bidDays').value='';draft(cur.g)}};
+  $('bidSave').onclick=()=>save((D.bids.find(b=>b.id===cur?.id)||{}).status==='Approved'?'Approved':'Draft');
+  $('bidOk').onclick=()=>save('Approved');
+  $('bidCopy').onclick=async()=>{if(!cur)return;try{await navigator.clipboard.writeText($('bidText').value)}catch{};window.open(cur.g.u,'_blank','noopener');await save('Draft');flash('Proposal copied. Paste it on the site, then mark it Submitted in Bids.')};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
+  function draw(){const L=[...D.bids].sort((a,b)=>STATUS.indexOf(a.status)-STATUS.indexOf(b.status)||(b.updated||0)-(a.updated||0));
+    $('bids').innerHTML=!L.length?'<div class="empty">No bids yet. Press Bid on a project in Find work.</div>':STATUS.map(st=>{const it=L.filter(b=>(b.status||'Draft')===st);return it.length?`<div class="grp">${st} · ${it.length}</div><div class="list">${it.map(b=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="t"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(b.title)}</a></div><div class="s">${esc(b.site)}${b.amount?' · bid '+esc(b.amount):''}${b.days?' · '+esc(b.days)+' days':''}${b.budget?' · budget '+esc(b.budget):''}${b.note?' · '+esc(b.note):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" data-bopen="${esc(b.id)}">Open</button><select data-bst="${esc(b.id)}" aria-label="Status">${STATUS.map(o=>`<option${o===(b.status||'Draft')?' selected':''}>${o}</option>`).join('')}</select></div></div>`).join('')}</div>`:''}).join('')}
+  $('bids').addEventListener('click',e=>{const x=e.target.closest('[data-bopen]');if(!x)return;const b=D.bids.find(y=>y.id===x.dataset.bopen);if(!b)return;
+    const g=W.find(b.gk)||{k:b.gk,t:b.title,u:b.url,s:'',p:b.budget,x:''};if(!W.SRC[g.s])g.s=b.site;open(g)});
+  $('bids').addEventListener('change',async e=>{const x=e.target.closest('[data-bst]');if(!x)return;const b=D.bids.find(y=>y.id===x.dataset.bst);if(b)await put('bids',{...b,status:x.value,updated:Date.now()})});
+  return{open,draw};
 })();
 
 // AI helper
