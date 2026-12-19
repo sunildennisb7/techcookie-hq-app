@@ -93,7 +93,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:12px;z-index:30}
 .toast.on{display:flex}.toast button{background:var(--mint);color:#0b0b0b;border:0;min-height:36px}
 #status{font-size:13px;color:var(--mute)}
-.wf{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,190px));gap:10px;margin-bottom:12px}
+.wf{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,170px));gap:10px;margin-bottom:12px}
 .gig{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}
 .gig h3{font:600 17px/1.3 Inter,sans-serif}.gig h3 a{color:inherit}
 .gig .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -145,7 +145,8 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
   <div class="kinds" id="wKinds" role="group" aria-label="Kind of work"></div>
   <div class="wf">
     <input id="wQ" type="search" placeholder="Search, e.g. django, pentest, seo" aria-label="Search work">
-    <select id="wType" aria-label="Type"><option value="">All types</option><option value="gig">Projects and gigs</option><option value="role">Contract and part-time roles</option><option value="bounty">Paid bounties</option></select>
+    <select id="wType" aria-label="Type"><option value="">All types</option><option value="gig">Projects and gigs</option><option value="role">Contract and part-time roles</option><option value="bounty">Paid bounties</option><option value="tender">UK government tenders</option></select>
+    <select id="wBudget" aria-label="Budget"><option value="">Any budget</option><option value="500">£500 and up</option><option value="2000">Big: £2,000 and up</option><option value="10000">Very big: £10,000 and up</option></select>
     <select id="wDays" aria-label="Posted"><option value="">Any time</option><option value="1">Last 24 hours</option><option value="3">Last 3 days</option><option value="7">Last week</option></select>
     <select id="wSort" aria-label="Sort"><option value="m">Best match</option><option value="d">Newest</option></select>
   </div>
@@ -229,7 +230,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
   <div class="acts"><button type="button" class="del" id="dlgDel">Delete</button><button type="button" class="ghost" id="dlgX">Cancel</button><button class="pri">Save</button></div></form></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=3"></script>
+<script src="standalone.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -345,9 +346,9 @@ $('q').addEventListener('input',render);
 
 // Find work
 const W=(()=>{
-  const SRC={freelancer:'Freelancer.com',remotive:'Remotive',jobicy:'Jobicy',remoteok:'Remote OK',weworkremotely:'We Work Remotely',hn:'Hacker News',reddit:'Reddit',github:'GitHub bounty'};
+  const SRC={freelancer:'Freelancer.com',remotive:'Remotive',jobicy:'Jobicy',remoteok:'Remote OK',weworkremotely:'We Work Remotely',hn:'Hacker News',reddit:'Reddit',github:'GitHub bounty',himalayas:'Himalayas',workingnomads:'Working Nomads',contractsfinder:'UK Contracts Finder'};
   const KINDS=['Software & web apps','Mobile apps','AI & automation','Web & e-commerce','Cyber security','Digital marketing','Video & content','Teaching & mentoring','Tech lead & consulting','Design'];
-  const TYPE={gig:'Project',role:'Contract / part-time',bounty:'Bounty'};
+  const TYPE={gig:'Project',role:'Contract / part-time',bounty:'Bounty',tender:'UK tender'};
   let data=null,at=0,busy=false,shown=60,kind=localStorage.getItem('hq-work-kind')||'';
   try{const c=JSON.parse(localStorage.getItem('hq-gigs')||'null');if(c&&c.items){data=c;at=c.at||0}}catch{}
   async function load(force){
@@ -362,8 +363,8 @@ const W=(()=>{
   const ago=d=>{const n=Math.round((today()-pd(d))/864e5);return n<=0?'Today':n===1?'Yesterday':n+' days ago'};
   function list(){
     if(!data)return[];const hid=new Set(D.gighide.map(h=>h.id));const q=$('wQ').value.trim().toLowerCase();
-    const t=$('wType').value,days=+$('wDays').value,cut=days?new Date(today()-days*864e5).toISOString().slice(0,10):'';
-    const r=data.items.filter(g=>!hid.has(safe(g.k))&&(!kind||g.g===kind)&&(!t||g.w===t)&&(!cut||g.d>=cut)&&(!q||(g.t+' '+g.x+' '+g.c).toLowerCase().includes(q)));
+    const t=$('wType').value,bud=+$('wBudget').value,days=+$('wDays').value,cut=days?new Date(today()-days*864e5).toISOString().slice(0,10):'';
+    const r=data.items.filter(g=>!hid.has(safe(g.k))&&(!kind||g.g===kind)&&(!t||g.w===t)&&(!bud||(g.v||0)>=bud)&&(!cut||g.d>=cut)&&(!q||(g.t+' '+g.x+' '+g.c).toLowerCase().includes(q)));
     return $('wSort').value==='d'?r.sort((a,b)=>(b.d>a.d)-(b.d<a.d)||b.m-a.m):r.sort((a,b)=>b.m-a.m||(b.d>a.d)-(b.d<a.d))}
   function draw(){
     const all=data?data.items:[],hid=new Set(D.gighide.map(h=>h.id));
@@ -378,7 +379,7 @@ const W=(()=>{
   const safe=k=>String(k).replace(/[^a-zA-Z0-9_-]/g,'_');
   const find=k=>data&&data.items.find(g=>g.k===k);
   $('wKinds').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;kind=b.dataset.kind;localStorage.setItem('hq-work-kind',kind);shown=60;draw()};
-  ['wQ','wType','wDays','wSort'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;draw()}));
+  ['wQ','wType','wBudget','wDays','wSort'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;draw()}));
   $('wRefresh').onclick=()=>load(true);
   $('work').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='wMore'){shown+=60;draw();return}
