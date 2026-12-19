@@ -152,7 +152,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 <section data-v="work">
   <div class="bar"><h2>Find work</h2><a class="callbtn" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer" title="Claude opens your saved search pages (Settings › Sites Claude scans) in Chrome and adds the matches here">Scan with Claude</a><button class="ghost" id="wRefresh">Refresh</button></div>
   <p class="note" id="wNote">Remote projects, gigs, contract and part-time roles and paid bounties, collected every 6 hours. Best matches for your skills come first.</p>
-  <details class="panel" id="sitesBox" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700;min-height:28px">Every site for online work <span class="note" id="sitesCount"></span></summary><div id="sitesList" style="margin-top:12px"></div></details>
+  <details class="panel" id="sitesBox" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700;min-height:28px">Every site for online work <span class="note" id="sitesCount"></span></summary><div class="bar" style="margin:12px 0 0"><button class="ghost" id="sitesBm">Download as Chrome bookmarks</button><span class="note">One folder per group. In Chrome: Bookmarks › Bookmark manager › ⋮ › Import bookmarks. Then right-click a folder › <b>Open all in new tab group</b>, one group at a time.</span></div><div id="sitesList" style="margin-top:12px"></div></details>
   <div class="kinds" id="wKinds" role="group" aria-label="Kind of work"></div>
   <div class="wf">
     <input id="wQ" type="search" placeholder="Search, e.g. django, pentest, seo" aria-label="Search work">
@@ -275,7 +275,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 </div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=14"></script>
+<script src="standalone.js?v=15"></script>
 <script src="sites.js?v=2"></script>
 <script>
 {
@@ -545,6 +545,9 @@ function drawSites(){const G=window.HQ_SITES||[];const lines=(settings.scanSites
   $('sitesCount').textContent='· '+G.reduce((a,g)=>a+g.sites.length,0)+' sites in '+G.length+' groups';
   $('sitesList').innerHTML=G.map(g=>`<div class="grp" style="margin-top:14px">${esc(g.group)}</div><p class="note" style="margin:0 0 4px">${esc(g.note)}</p>${g.sites.map(([n,u,d,sc])=>`<div class="site"><div><b><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a></b><div class="s">${esc(d)}</div></div>${sc?(lines.includes(u)?'<span class="chip m">Claude scans this</span>':`<button class="ghost" data-scanadd="${esc(u)}">Add to Claude's scan</button>`):''}</div>`).join('')}`).join('')}
 $('sitesList').addEventListener('click',async e=>{const b=e.target.closest('[data-scanadd]');if(!b)return;const cur=(settings.scanSites||SCAN_DEFAULT).trim();settings={...settings,scanSites:cur+'\n'+b.dataset.scanadd};if(db)await db.doc('settings/main').set(settings);flash('Added. Claude will scan it next time.');render()});
+$('sitesBm').onclick=()=>{const e=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const t=Math.floor(Date.now()/1000);
+  const html='<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n<DT><H3 ADD_DATE="'+t+'">Online work sites (HQ)</H3>\n<DL><p>\n'+(window.HQ_SITES||[]).map(g=>'<DT><H3 ADD_DATE="'+t+'">'+e(g.group)+'</H3>\n<DL><p>\n'+g.sites.map(([n,u])=>'<DT><A HREF="'+e(u)+'" ADD_DATE="'+t+'">'+e(n)+'</A>').join('\n')+'\n</DL><p>').join('\n')+'\n</DL><p>\n</DL><p>\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='online-work-sites-bookmarks.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);flash('Downloaded. Import it in Chrome’s Bookmark manager.')};
 $('aboutSave').onclick=async()=>{settings={...settings,aboutMe:$('aboutMe').value};if(db)await db.doc('settings/main').set(settings);flash('Saved')};
 $('aiCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('aiOut').textContent);$('aiNote').textContent='Copied'}catch{$('aiNote').textContent='Copy blocked: select the text instead'}};
 
