@@ -150,7 +150,8 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 </section>
 
 <section data-v="work">
-  <div class="bar"><h2>Find work</h2><a class="callbtn" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer" title="Claude opens your saved search pages (Settings › Sites Claude scans) in Chrome and adds the matches here">Scan with Claude</a><button class="ghost" id="wRefresh">Refresh</button></div>
+  <div class="bar"><h2>Find work</h2><a class="callbtn" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer" title="Claude works through all your work sites in Chrome, 3 tabs at a time, and adds the matches here">Scan with Claude</a><button class="ghost" id="wRefresh">Refresh</button></div>
+  <p class="note" id="scanProg"></p>
   <p class="note" id="wNote">Remote projects, gigs, contract and part-time roles and paid bounties, collected every 6 hours. Best matches for your skills come first.</p>
   <details class="panel" id="sitesBox" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700;min-height:28px">Every site for online work <span class="note" id="sitesCount"></span></summary><div class="bar" style="margin:12px 0 0"><button class="ghost" id="sitesBm">Download as Chrome bookmarks</button><span class="note">One folder per group. In Chrome: Bookmarks › Bookmark manager › ⋮ › Import bookmarks. Then right-click a folder › <b>Open all in new tab group</b>, one group at a time.</span></div><div id="sitesList" style="margin-top:12px"></div></details>
   <div class="kinds" id="wKinds" role="group" aria-label="Kind of work"></div>
@@ -245,7 +246,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
     </div>
     <div class="panel">
       <h3>Sites Claude scans</h3>
-      <p class="note">When you press <b>Scan with Claude</b> in Find work, Claude opens these search pages in your Chrome, reads the listings and adds the matches to Find work. One web address per line; start a line with # to switch it off. Stay signed in to these sites in Chrome.</p>
+      <p class="note">When you press <b>Scan with Claude</b>, Claude always checks these search pages first, then the next 20 sites from <b>Every site for online work</b>, keeping at most 3 tabs open. Each press carries on where the last one stopped, so a few presses cover every site. Sign-up-only sites are noted and skipped after that. One web address per line; # switches a line off.</p>
       <textarea id="scanSites" aria-label="Sites Claude scans" style="min-height:150px;font-size:14px" spellcheck="false"></textarea>
       <div class="bar" style="margin-top:8px"><button class="ghost" id="scanSave">Save sites</button><button class="ghost" id="scanReset">Use suggested list</button></div>
     </div>
@@ -275,7 +276,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 </div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=15"></script>
+<script src="standalone.js?v=16"></script>
 <script src="sites.js?v=2"></script>
 <script>
 {
@@ -344,6 +345,7 @@ function render(){
   if(document.activeElement!==$('aboutMe'))$('aboutMe').value=settings.aboutMe||'';
   if(document.activeElement!==$('scanSites'))$('scanSites').value=settings.scanSites||SCAN_DEFAULT;
   if(window.W_ready)drawSites();
+  {const tot=(window.HQ_SITES||[]).reduce((a,g)=>a+g.sites.length,0),cur=+settings.scanCursor||0,sk=(settings.scanSkip||[]).length;$('scanProg').textContent=tot?`Scan with Claude: covers your saved searches plus 20 sites a press. Next press starts at site ${cur%tot+1} of ${tot}${sk?`; ${sk} sign-up-only sites skipped`:''}.`:''}
   // ai lead picker
   const cur=$('aiLead').value;
   $('aiLead').innerHTML='<option value="">None</option>'+D.leads.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
