@@ -248,7 +248,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 </div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=5"></script>
+<script src="standalone.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -421,9 +421,9 @@ const B=(()=>{
     const sample=await claude.use('sample');if(!sample){$('bidNote').textContent='AI not available.';return}
     ctl?.abort();ctl=new AbortController();$('bidNote').textContent='Drafting…';$('bidRedo').disabled=true;
     const svc=D.services.map(s=>`- ${s.name}: ${s.price}`).join('\n');
-    try{const r=await sample.json(`About me: ${ME()}\n\nMy packages:\n${svc||'(none)'}\n\n${brief(g)}\n\nWrite my bid for this project, to paste into the site's proposal box. Open with their problem in one line, then how I would do it in 3 to 4 short steps, one relevant thing I have built (only from About me), a realistic timeline, and one smart question about the brief. Friendly, specific, no hype, no placeholders, under 180 words, British English. Never invent clients, results or numbers about me.\nAlso suggest a competitive bid amount within or near their budget, in their currency and format (fixed or hourly), and delivery days.\nReply with JSON only: {"proposal": string, "amount": string, "days": number}`,{signal:ctl.signal,cache:false});
+    try{const r=await sample.json(`About me: ${ME()}\n\nMy packages:\n${svc||'(none)'}\n\n${brief(g)}\n\nWrite my bid for this project, to paste into the site's proposal box. Open with their problem in one line, then how I would do it in 3 to 4 short steps, one relevant thing I have built (only from About me), a realistic timeline, and one smart question about the brief. Friendly, specific, no hype, no placeholders, under 180 words, British English. Never invent clients, results or numbers about me.\nAlso suggest a competitive bid amount within or near their budget, in their currency and format (fixed or hourly), and delivery days.\nReply with JSON only: {"proposal": string, "amount": string, "days": number}`,{signal:ctl.signal,cache:false,onBusy:(n,w)=>{$('bidNote').textContent=`Google's free AI is busy. Trying again in ${w}s (${n} of 5)…`},onWait:w=>{$('bidNote').textContent=`Free AI limit: waiting ${w}s…`}});
       if(cur&&cur.gk===g.k){$('bidText').value=r.proposal||'';if(!$('bidAmt').value)$('bidAmt').value=r.amount||'';if(!$('bidDays').value)$('bidDays').value=r.days||'';$('bidNote').textContent='Draft ready. Edit anything, then approve.'}}
-    catch(err){$('bidNote').textContent=err.code==='not_granted'?'Add your free Gemini key in Settings to draft with AI. You can still write it yourself.':err.code==='quota'?'Free AI limit reached for now. Try again in a minute.':'Could not draft ('+(err.code||err.message)+'). Write it yourself or try again.'}
+    catch(err){$('bidNote').textContent=err.code==='not_granted'?'Add your free Gemini key in Settings to draft with AI. You can still write it yourself.':err.code==='quota'?'Free AI limit reached for now. Try again in a minute.':err.code==='rate_limited'?'Google\'s free AI is overloaded right now. Try Redraft in a few minutes, or write it yourself.':err.code==='cancelled'?'':'Could not draft ('+(err.code||err.message)+'). Write it yourself or try again.'}
     finally{$('bidRedo').disabled=false}}
   function open(g){const b=bidOf(g.k);cur={gk:g.k,g,id:b?b.id:id()};
     $('bidT').textContent=g.t;$('bidMeta').innerHTML=`${esc(W.SRC[g.s]||g.s)}${g.p?' · budget '+esc(g.p):''} · <a href="${esc(g.u)}" target="_blank" rel="noopener noreferrer">Open project</a>${b?' · <span class="bst '+esc(b.status)+'">'+esc(b.status)+'</span>':''}`;
