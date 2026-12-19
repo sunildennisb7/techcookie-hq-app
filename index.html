@@ -146,7 +146,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 </section>
 
 <section data-v="work">
-  <div class="bar"><h2>Find work</h2><a class="callbtn" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer" title="Claude reads Upwork, PeoplePerHour, Guru and other sites you have open in Chrome and adds the matches here">Scan my open sites with Claude</a><button class="ghost" id="wRefresh">Refresh</button></div>
+  <div class="bar"><h2>Find work</h2><a class="callbtn" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer" title="Claude opens your saved search pages (Settings › Sites Claude scans) in Chrome and adds the matches here">Scan with Claude</a><button class="ghost" id="wRefresh">Refresh</button></div>
   <p class="note" id="wNote">Remote projects, gigs, contract and part-time roles and paid bounties, collected every 6 hours. Best matches for your skills come first.</p>
   <div class="kinds" id="wKinds" role="group" aria-label="Kind of work"></div>
   <div class="wf">
@@ -226,6 +226,12 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
       <p class="note" id="sNote"></p>
     </div>
     <div class="panel">
+      <h3>Sites Claude scans</h3>
+      <p class="note">When you press <b>Scan with Claude</b> in Find work, Claude opens these search pages in your Chrome, reads the listings and adds the matches to Find work. One web address per line; start a line with # to switch it off. Stay signed in to these sites in Chrome.</p>
+      <textarea id="scanSites" aria-label="Sites Claude scans" style="min-height:150px;font-size:14px" spellcheck="false"></textarea>
+      <div class="bar" style="margin-top:8px"><button class="ghost" id="scanSave">Save sites</button><button class="ghost" id="scanReset">Use suggested list</button></div>
+    </div>
+    <div class="panel">
       <h3>Set up another device</h3>
       <p class="note">Copy the setup link and open it on your iPhone (send it to yourself in Notes or Messages). It carries your keys, so keep it private.</p>
       <div class="bar"><button class="ghost" id="sLink">Copy setup link</button></div>
@@ -250,7 +256,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start}
 </div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
-<script src="standalone.js?v=8"></script>
+<script src="standalone.js?v=9"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -314,6 +320,7 @@ function render(){
   if(view==='work'&&window.W_ready)W.draw();
   if(window.W_ready)B.draw();
   if(document.activeElement!==$('aboutMe'))$('aboutMe').value=settings.aboutMe||'';
+  if(document.activeElement!==$('scanSites'))$('scanSites').value=settings.scanSites||SCAN_DEFAULT;
   // ai lead picker
   const cur=$('aiLead').value;
   $('aiLead').innerHTML='<option value="">None</option>'+D.leads.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
@@ -475,6 +482,9 @@ $('aiGo').onclick=async()=>{const sample=await claude.use('sample');if(!sample){
   try{const r=await sample(prompt,{signal:ctl.signal,cache:false,onText:({text})=>{$('aiOut').textContent=text}});$('aiOut').textContent=r.text;$('aiNote').textContent='Draft. Read it over before you send it.'}
   catch(err){$('aiOut').textContent=err.code==='not_granted'?'Add your free Gemini key in Settings, then try again.':err.code==='quota'?(err.daily?'Your free Google AI limit for today is used up. Try again tomorrow.':'Google\'s free AI allows only a few requests a minute. Wait a minute and try again.'):err.code==='rate_limited'?'Google\'s AI is very busy right now. Try again in a few minutes.':err.code==='offline'||err.code==='interrupted'?'The connection dropped. Keep the app open and try again.':'Couldn\'t finish ('+(err.code||'')+'). '+(err.message||'')}
   finally{$('aiGo').disabled=false}};
+const SCAN_DEFAULT=['https://www.upwork.com/nx/search/jobs/?q=django%20OR%20%22react%20native%22%20OR%20fastapi&sort=recency','https://www.upwork.com/nx/search/jobs/?q=penetration%20testing%20OR%20%22security%20audit%22&sort=recency','https://www.peopleperhour.com/freelance-jobs/technology-programming','https://www.guru.com/d/jobs/c/programming-development/'].join('\n');
+$('scanSave').onclick=async()=>{const v=$('scanSites').value.split('\n').map(x=>x.trim()).filter(x=>!x||x.startsWith('#')||/^https:\/\//.test(x)).join('\n');settings={...settings,scanSites:v};$('scanSites').value=v;if(db)await db.doc('settings/main').set(settings);flash('Sites saved')};
+$('scanReset').onclick=()=>{$('scanSites').value=SCAN_DEFAULT};
 $('aboutSave').onclick=async()=>{settings={...settings,aboutMe:$('aboutMe').value};if(db)await db.doc('settings/main').set(settings);flash('Saved')};
 $('aiCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('aiOut').textContent);$('aiNote').textContent='Copied'}catch{$('aiNote').textContent='Copy blocked: select the text instead'}};
 
