@@ -66,12 +66,6 @@ window.HQ_SITES = [
     "https://www.twine.net/projects",
     "Creative and tech projects.",
     1
-   ],
-   [
-    "Hubstaff Talent",
-    "https://talent.hubstaff.com/search/jobs",
-    "Free remote job and freelance board.",
-    1
    ]
   ]
  },
@@ -109,11 +103,6 @@ window.HQ_SITES = [
     "Turing",
     "https://www.turing.com/jobs",
     "Long-term remote roles for US companies."
-   ],
-   [
-    "A.Team",
-    "https://www.a.team/",
-    "Teams of senior builders for product work: fits a team lead."
    ],
    [
     "Proxify",
@@ -199,11 +188,6 @@ window.HQ_SITES = [
     "Europe-based bounties."
    ],
    [
-    "Synack Red Team",
-    "https://www.synack.com/red-team/",
-    "Vetted, paid pentest work."
-   ],
-   [
     "Cobalt Core",
     "https://www.cobalt.io/pentester",
     "Freelance pentester network, paid per engagement."
@@ -224,11 +208,6 @@ window.HQ_SITES = [
   "group": "Code bounties and contests",
   "note": "Get paid per task or prize.",
   "sites": [
-   [
-    "Algora",
-    "https://algora.io/bounties",
-    "Paid GitHub issues: already in Find work."
-   ],
    [
     "Gitcoin",
     "https://www.gitcoin.co/",
@@ -573,11 +552,6 @@ window.HQ_SITES = [
   "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
   "sites": [
    [
-    "CrowdGen (Appen)",
-    "https://crowdgen.com/",
-    "AI training and data collection"
-   ],
-   [
     "OneForma",
     "https://www.oneforma.com/",
     "Annotation, transcription and translation"
@@ -598,11 +572,6 @@ window.HQ_SITES = [
     "AI evaluation and specialist tasks"
    ],
    [
-    "Remotasks",
-    "https://www.remotasks.com/",
-    "Data annotation"
-   ],
-   [
     "RWS TrainAI",
     "https://www.rws.com/artificial-intelligence/train-ai/",
     "AI language and evaluation tasks"
@@ -621,11 +590,6 @@ window.HQ_SITES = [
     "Invisible Technologies",
     "https://www.invisible.co/",
     "AI operations and data work"
-   ],
-   [
-    "Sama",
-    "https://www.sama.com/",
-    "Data annotation"
    ],
    [
     "Hive Micro",
@@ -677,11 +641,6 @@ window.HQ_SITES = [
     "Testbirds",
     "https://www.testbirds.com/",
     "App and website testing"
-   ],
-   [
-    "Trymata",
-    "https://trymata.com/",
-    "Usability testing"
    ],
    [
     "Userfeel",
@@ -813,21 +772,6 @@ window.HQ_SITES = [
    [
     "AttaPoll",
     "https://www.attapoll.com/",
-    "Surveys"
-   ],
-   [
-    "Branded Surveys",
-    "https://www.branded-surveys.com/",
-    "Surveys"
-   ],
-   [
-    "Pinecone Research",
-    "https://www.pineconeresearch.com/",
-    "Product research"
-   ],
-   [
-    "Survey Junkie",
-    "https://www.surveyjunkie.com/",
     "Surveys"
    ],
    [
@@ -978,16 +922,6 @@ window.HQ_SITES = [
     "Remote employment"
    ],
    [
-    "ZipRecruiter",
-    "https://www.ziprecruiter.com/",
-    "Remote jobs"
-   ],
-   [
-    "Monster",
-    "https://www.monster.com/",
-    "Remote employment"
-   ],
-   [
     "Remote.com Jobs",
     "https://remote.com/jobs",
     "International remote employment"
@@ -1011,11 +945,6 @@ window.HQ_SITES = [
     "Remote Leaf",
     "https://remoteleaf.com/",
     "Remote job listings"
-   ],
-   [
-    "EuropeRemotely",
-    "https://europeremotely.com/",
-    "European remote jobs"
    ]
   ]
  },
@@ -1024,23 +953,8 @@ window.HQ_SITES = [
   "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
   "sites": [
    [
-    "Belay",
-    "https://belaysolutions.com/",
-    "Virtual assistance"
-   ],
-   [
     "Time Etc",
     "https://www.timeetc.com/",
-    "Virtual assistant"
-   ],
-   [
-    "Boldly",
-    "https://boldly.com/",
-    "Executive assistance"
-   ],
-   [
-    "Zirtual",
-    "https://www.zirtual.com/",
     "Virtual assistant"
    ],
    [
@@ -1107,11 +1021,6 @@ window.HQ_SITES = [
    [
     "Wyzant",
     "https://www.wyzant.com/",
-    "Online tutoring"
-   ],
-   [
-    "Skooli",
-    "https://www.skooli.com/",
     "Online tutoring"
    ],
    [
@@ -1212,11 +1121,6 @@ window.HQ_SITES = [
     "Paid coding issues"
    ],
    [
-    "Polar",
-    "https://polar.sh/",
-    "Open-source sponsorship and bounties"
-   ],
-   [
     "HackerEarth",
     "https://www.hackerearth.com/",
     "Coding challenges"
@@ -1237,11 +1141,6 @@ window.HQ_SITES = [
     "Technology talent opportunities"
    ],
    [
-    "Terminal",
-    "https://terminal.io/",
-    "Remote engineering jobs"
-   ],
-   [
     "CodinGame",
     "https://www.codingame.com/",
     "Coding competitions"
@@ -1252,11 +1151,6 @@ window.HQ_SITES = [
   "group": "UK-focused opportunities",
   "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
   "sites": [
-   [
-    "Appen UK / CrowdGen",
-    "https://uk.appen.com/join-our-team/",
-    "Language and AI projects"
-   ],
    [
     "University Transcription Services",
     "https://universitytranscriptions.co.uk/jobs/",
