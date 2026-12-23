@@ -169,7 +169,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
   <h1>Tech Cookie <span>HQ</span></h1>
   <span id="status">Saved on this device</span>
   <nav aria-label="Sections">
-    <a href="#home">Overview</a><a href="#work">Find work</a><a href="#bids">Bids</a><a href="#messages">Messages</a><a href="#projects">Projects</a><a href="#pipeline">Pipeline</a><a href="#launch">Launch checklist</a><a href="#teaching">Teaching</a><a href="#services">Services</a><a href="#ideas">Income ideas</a><a href="#assistant">AI helper</a><a href="#settings">Settings</a>
+    <a href="#home">Overview</a><a href="#work">Find work</a><a href="#bids">Bids</a><a href="#sites">Sites</a><a href="#messages">Messages</a><a href="#projects">Projects</a><a href="#pipeline">Pipeline</a><a href="#launch">Launch checklist</a><a href="#teaching">Teaching</a><a href="#services">Services</a><a href="#ideas">Income ideas</a><a href="#assistant">AI helper</a><a href="#settings">Settings</a>
   </nav>
 </header>
 <main>
@@ -214,6 +214,14 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
   <div class="bar"><h2>Bids</h2><a class="callbtn" id="callClaude" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer">Send approved bids to Claude</a></div>
   <p class="note">Every bid you draft. <b>Approved</b> bids wait for Claude. Press <b>Send approved bids to Claude</b> (keep Chrome open and signed in to the sites): Claude submits exactly the text, amount and days shown here, marks them Submitted and reports back in the HQ chat. Nothing is sent without your approval.</p>
   <div id="bids"></div>
+</section>
+
+<section data-v="sites">
+  <div class="bar"><h2>Work sites</h2></div>
+  <p class="note">Every site from your list, once each. <b>Done</b> means the account exists, the profile is filled and nothing is waiting on you. <b>Needs you</b> says exactly what is left. Change a status or note any time; it syncs like everything else.</p>
+  <div class="w" id="acStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin:14px 0"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><input id="acQ" type="search" placeholder="Search sites" aria-label="Search sites" style="max-width:240px"><div id="acF" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div id="acList"></div>
 </section>
 
 <section data-v="messages">
@@ -336,7 +344,7 @@ const S={
   projects:{one:'project',f:[['title','Project','text'],['client','Client','text'],['site','Site','text'],['url','Link','text'],['price','Price agreed (e.g. £600)','text'],['paid','Paid so far (e.g. £300)','text'],['deadline','Deadline','date'],['status','Status','sel',['Starting','In progress','Claude: work on it','Client review','Approve delivery','Delivered','Paid','Cancelled']],['repo','Code repo (GitHub)','text'],['tasks','Tasks (one per line, [x] when done)','area'],['notes','Notes','area']]},
   streams:{one:'idea',f:[['name','Idea','text'],['group','Group','text'],['when','When','sel',['Now','Jan 2027','Check first','Later']],['status','Status','sel',['Not now','Exploring','Active']]]}
 };
-const D={leads:[],tasks:[],courses:[],services:[],streams:[],gighide:[],bids:[],found:[],messages:[],projects:[]};
+const D={accounts:[],leads:[],tasks:[],courses:[],services:[],streams:[],gighide:[],bids:[],found:[],messages:[],projects:[]};
 let settings={},db=null,loaded=false,view='home';
 
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -346,6 +354,7 @@ const gbp=n=>'£'+Math.round(n||0).toLocaleString('en-GB');
 const dueTag=s=>{if(!s)return'';const late=pd(s)<today();return `<span class="due${late?' late':''}">${late?'Overdue · ':''}${esc(fd(s))}</span>`};
 
 function render(){
+  drawAccounts();
   // overview
   const ld=pd(settings.launchDate);
   if(ld){const n=Math.round((ld-today())/864e5);$('days').textContent=n>0?n:'Live';$('daysLab').textContent=n>0?`day${n===1?'':'s'} until paid work can start`:'Paid work is switched on';}
@@ -398,8 +407,29 @@ function render(){
 }
 const empty=k=>`<div class="empty">${loaded?`No ${S[k].one}s yet.`:'Loading…'}<br><button class="pri" data-add="${k}" style="margin-top:12px">Add ${S[k].one}</button></div>`;
 
+// work-site accounts
+const AC_ST=['Done','Needs you','Signed up','Not started','No account needed','Skipped'];
+let acFilter='',acQ='';
+const acDom=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const acKey=d=>d.replace(/[^a-z0-9.-]/gi,'_');
+function acSites(){const seen=new Set(),out=[];for(const g of (window.HQ_SITES||[])){for(const [n,u] of g.sites){const d=acDom(u);if(seen.has(d))continue;seen.add(d);out.push({n,u,d,g:g.group})}}return out}
+function drawAccounts(){if(!$('acList'))return;const L=acSites(),M=Object.fromEntries(D.accounts.map(a=>[a.id,a]));
+  L.forEach(x=>{const a=M[acKey(x.d)];x.st=a?.status||'Not started';x.note=a?.note||''});
+  const cnt=st=>L.filter(x=>x.st===st).length;
+  $('acStats').innerHTML=`<div class="stat"><span>Sites in total</span><b>${L.length}</b></div>`+AC_ST.map(st=>`<div class="stat"><span>${st}</span><b>${cnt(st)}</b></div>`).join('');
+  $('acF').innerHTML=['All',...AC_ST].map(st=>`<button type="button" class="chip${(acFilter||'All')===st?' m':''}" data-acf="${st}">${st}${st==='All'?'':' · '+cnt(st)}</button>`).join('');
+  const q=acQ.toLowerCase(),V=L.filter(x=>(!acFilter||x.st===acFilter)&&(!q||(x.n+' '+x.d+' '+x.note+' '+x.g).toLowerCase().includes(q)));
+  const groups=[...new Set(V.map(x=>x.g))];
+  const row=x=>`<div class="item" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="chip${x.st==='Done'?' m':''}"${x.st==='Needs you'?' style="background:#fff1e0;color:#8a4b00"':''}>${esc(x.st)}</span><div><div class="t"><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(x.n)}</a> <span class="s" style="display:inline">${esc(x.d)}</span></div><input data-acn="${esc(x.d)}" value="${esc(x.note)}" placeholder="Note (what's left, why skipped)" aria-label="Note for ${esc(x.n)}" style="margin-top:4px;font-size:13px;padding:4px 8px"></div><select data-acs="${esc(x.d)}" aria-label="Status for ${esc(x.n)}">${AC_ST.map(o=>`<option${o===x.st?' selected':''}>${o}</option>`).join('')}</select></div>`;
+  const focus=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.acn;if(focus)return;
+  $('acList').innerHTML=!V.length?'<div class="empty">No sites match.</div>':(acFilter?'':((()=>{const N=L.filter(x=>x.st==='Needs you');return N.length?`<div class="grp">Waiting on you · ${N.length}</div><div class="list">${N.map(row).join('')}</div>`:''})()))+groups.map(g=>{const it=V.filter(x=>x.g===g);return `<div class="grp">${esc(g)} · ${it.length}</div><div class="list">${it.map(row).join('')}</div>`}).join('')}
+async function acSave(d,patch){const k=acKey(d),old=D.accounts.find(a=>a.id===k)||{};await put('accounts',{...old,id:k,domain:d,...patch,updated:Date.now()})}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-acs]');if(s)acSave(s.dataset.acs,{status:s.value});const n=e.target.closest('[data-acn]');if(n)acSave(n.dataset.acn,{note:n.value.trim()})});
+document.addEventListener('click',e=>{const f=e.target.closest('[data-acf]');if(f){acFilter=f.dataset.acf==='All'?'':f.dataset.acf;drawAccounts()}});
+document.addEventListener('input',e=>{if(e.target.id==='acQ'){acQ=e.target.value;drawAccounts()}});
+
 // routing
-function go(){view=(location.hash.slice(1)||'home');if(!S[view]&&!['home','work','bids','messages','projects','pipeline','launch','teaching','services','ideas','assistant','settings'].includes(view))view='home';
+function go(){view=(location.hash.slice(1)||'home');if(!S[view]&&!['home','work','bids','sites','messages','projects','pipeline','launch','teaching','services','ideas','assistant','settings'].includes(view))view='home';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===view));
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',go);
