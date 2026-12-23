@@ -806,11 +806,6 @@ window.HQ_SITES = [
     "Translation and language work"
    ],
    [
-    "Unbabel",
-    "https://unbabel.com/",
-    "Language and translation"
-   ],
-   [
     "Translated",
     "https://translated.com/",
     "Translation"
@@ -1048,11 +1043,6 @@ window.HQ_SITES = [
     "nDash",
     "https://www.ndash.com/",
     "Freelance writing"
-   ],
-   [
-    "ClearVoice",
-    "https://www.clearvoice.com/",
-    "Content creation"
    ],
    [
     "Scripted",
