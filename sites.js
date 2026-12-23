@@ -707,11 +707,6 @@ window.HQ_SITES = [
     "Paidwork",
     "https://www.paidwork.com/",
     "Online tasks and offers"
-   ],
-   [
-    "Google Task Mate",
-    "https://taskmate.google.com/",
-    "Task platform; availability varies"
    ]
   ]
  },
@@ -765,11 +760,6 @@ window.HQ_SITES = [
     "Surveys"
    ],
    [
-    "Bunnyfield",
-    "https://bunnyfield.com/",
-    "Paid interviews and testing"
-   ],
-   [
     "Web Usability",
     "https://www.webusability.co.uk/be-a-tester/",
     "Website testing"
@@ -783,11 +773,6 @@ window.HQ_SITES = [
     "Participation Studio – The Collective",
     "https://participationstudio.co.uk/the-collective/",
     "Paid studies"
-   ],
-   [
-    "BETA Research",
-    "https://www.betaresearch.com/",
-    "Market research"
    ]
   ]
  },
