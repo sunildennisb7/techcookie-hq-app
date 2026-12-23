@@ -330,7 +330,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
 
 <script src="standalone.js?v=20"></script>
-<script src="sites.js?v=2"></script>
+<script src="sites.js?v=2"></script><script src="site-status.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -414,7 +414,7 @@ const acDom=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){ret
 const acKey=d=>d.replace(/[^a-z0-9.-]/gi,'_');
 function acSites(){const seen=new Set(),out=[];for(const g of (window.HQ_SITES||[])){for(const [n,u] of g.sites){const d=acDom(u);if(seen.has(d))continue;seen.add(d);out.push({n,u,d,g:g.group})}}return out}
 function drawAccounts(){if(!$('acList'))return;const L=acSites(),M=Object.fromEntries(D.accounts.map(a=>[a.id,a]));
-  L.forEach(x=>{const a=M[acKey(x.d)];x.st=a?.status||'Not started';x.note=a?.note||''});
+  const DEF=window.HQ_SITE_STATUS||{};L.forEach(x=>{const a=M[acKey(x.d)],df=DEF[acKey(x.d)];x.st=a?.status||df||'Not started';x.note=a?.note||''});
   const cnt=st=>L.filter(x=>x.st===st).length;
   $('acStats').innerHTML=`<div class="stat"><span>Sites in total</span><b>${L.length}</b></div>`+AC_ST.map(st=>`<div class="stat"><span>${st}</span><b>${cnt(st)}</b></div>`).join('');
   $('acF').innerHTML=['All',...AC_ST].map(st=>`<button type="button" class="chip${(acFilter||'All')===st?' m':''}" data-acf="${st}">${st}${st==='All'?'':' · '+cnt(st)}</button>`).join('');
