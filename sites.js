@@ -255,11 +255,6 @@ window.HQ_SITES = [
     "UK school students; computing tutors."
    ],
    [
-    "Tutorful",
-    "https://tutorful.co.uk/become-a-tutor",
-    "UK tutoring marketplace."
-   ],
-   [
     "Codementor",
     "https://www.codementor.io/",
     "Paid mentoring sessions for developers."
@@ -653,11 +648,6 @@ window.HQ_SITES = [
     "UX research"
    ],
    [
-    "IntelliZoom",
-    "https://www.intellizoom.com/",
-    "User research"
-   ],
-   [
     "Userbrain",
     "https://www.userbrain.com/",
     "Usability testing"
@@ -895,11 +885,6 @@ window.HQ_SITES = [
     "Virtual Vocations",
     "https://www.virtualvocations.com/",
     "Telecommuting jobs"
-   ],
-   [
-    "Remotely",
-    "https://www.remotely.works/",
-    "Remote opportunities"
    ],
    [
     "Jobgether",
