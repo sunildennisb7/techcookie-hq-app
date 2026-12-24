@@ -121,18 +121,8 @@ window.HQ_SITES = [
   "note": "Companies hiring remote, often contract or part-time.",
   "sites": [
    [
-    "We Work Remotely",
-    "https://weworkremotely.com/",
-    "Already in Find work."
-   ],
-   [
     "Remote OK",
     "https://remoteok.com/",
-    "Already in Find work."
-   ],
-   [
-    "Remotive",
-    "https://remotive.com/",
     "Already in Find work."
    ],
    [
@@ -149,12 +139,6 @@ window.HQ_SITES = [
     "Working Nomads",
     "https://www.workingnomads.com/jobs",
     "Already in Find work."
-   ],
-   [
-    "LinkedIn Jobs",
-    "https://www.linkedin.com/jobs/search/?keywords=django&f_WT=2&f_JT=C%2CP",
-    "Remote contract and part-time filter.",
-    1
    ],
    [
     "Hacker News: Who is hiring",
@@ -209,11 +193,6 @@ window.HQ_SITES = [
   "note": "Get paid per task or prize.",
   "sites": [
    [
-    "Gitcoin",
-    "https://www.gitcoin.co/",
-    "Open source and web3 grants and bounties."
-   ],
-   [
     "Topcoder",
     "https://www.topcoder.com/challenges",
     "Paid coding and design challenges."
@@ -248,11 +227,6 @@ window.HQ_SITES = [
     "Superprof",
     "https://www.superprof.co.uk/",
     "Tutors set their own price."
-   ],
-   [
-    "MyTutor",
-    "https://www.mytutor.co.uk/tutors/",
-    "UK school students; computing tutors."
    ],
    [
     "Codementor",
@@ -432,16 +406,6 @@ window.HQ_SITES = [
     "Gumroad",
     "https://gumroad.com/",
     "Sell starter kits, e-books and courses."
-   ],
-   [
-    "Chrome Web Store",
-    "https://chrome.google.com/webstore/devconsole",
-    "Publish paid or freemium extensions."
-   ],
-   [
-    "YouTube Partner Programme",
-    "https://www.youtube.com/creators/",
-    "Your channel: ads, memberships, sponsors."
    ]
   ]
  },
@@ -458,11 +422,6 @@ window.HQ_SITES = [
     "Find a Tender",
     "https://www.find-tender.service.gov.uk/Search",
     "Larger UK tenders."
-   ],
-   [
-    "Digital Marketplace (G-Cloud)",
-    "https://www.applytosupply.digitalmarketplace.service.gov.uk/",
-    "Sell digital services to government."
    ]
   ]
  },
@@ -491,39 +450,14 @@ window.HQ_SITES = [
     "Software development"
    ],
    [
-    "Codeable",
-    "https://www.codeable.io/",
-    "WordPress development"
-   ],
-   [
-    "Mayple",
-    "https://www.mayple.com/",
-    "Digital marketing"
-   ],
-   [
     "Malt",
     "https://www.malt.com/",
     "Professional freelancing"
    ],
    [
-    "Worksome",
-    "https://www.worksome.com/",
-    "Contract work"
-   ],
-   [
     "ComeUp",
     "https://comeup.com/",
     "Digital services"
-   ],
-   [
-    "Mandy",
-    "https://www.mandy.com/",
-    "Creative and media work"
-   ],
-   [
-    "Bonsai",
-    "https://www.hellobonsai.com/",
-    "Freelance tools and business resources"
    ],
    [
     "Designhill",
@@ -534,11 +468,6 @@ window.HQ_SITES = [
     "Crowdspring",
     "https://www.crowdspring.com/",
     "Design and naming projects"
-   ],
-   [
-    "99Freelas",
-    "https://www.99freelas.com.br/",
-    "Freelance projects"
    ]
   ]
  },
@@ -550,16 +479,6 @@ window.HQ_SITES = [
     "OneForma",
     "https://www.oneforma.com/",
     "Annotation, transcription and translation"
-   ],
-   [
-    "Clickworker",
-    "https://www.clickworker.com/",
-    "Data collection and microtasks"
-   ],
-   [
-    "Toloka",
-    "https://toloka.ai/",
-    "Data labelling and AI tasks"
    ],
    [
     "Mindrift",
@@ -577,19 +496,9 @@ window.HQ_SITES = [
     "AI data and language projects"
    ],
    [
-    "LXT",
-    "https://www.lxt.ai/",
-    "Data collection and annotation"
-   ],
-   [
     "Invisible Technologies",
     "https://www.invisible.co/",
     "AI operations and data work"
-   ],
-   [
-    "Hive Micro",
-    "https://hivemicro.com/",
-    "Image and data labelling"
    ],
    [
     "Microworkers",
@@ -605,11 +514,6 @@ window.HQ_SITES = [
     "TaskVerse",
     "https://taskverse.com/",
     "Data collection and AI tasks"
-   ],
-   [
-    "Surge AI",
-    "https://www.surge.ai/",
-    "AI data and language work"
    ],
    [
     "Rex",
@@ -670,113 +574,6 @@ window.HQ_SITES = [
   ]
  },
  {
-  "group": "Microtasks",
-  "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
-  "sites": [
-   [
-    "Amazon Mechanical Turk",
-    "https://www.mturk.com/",
-    "Small online tasks"
-   ],
-   [
-    "ySense",
-    "https://www.ysense.com/",
-    "Surveys and offers"
-   ],
-   [
-    "Freecash",
-    "https://freecash.com/",
-    "Offers, surveys and testing"
-   ],
-   [
-    "TimeBucks",
-    "https://timebucks.com/",
-    "Online tasks"
-   ],
-   [
-    "RapidWorkers",
-    "https://rapidworkers.io/",
-    "Small online jobs"
-   ],
-   [
-    "JumpTask",
-    "https://www.jumptask.io/",
-    "Digital microtasks"
-   ],
-   [
-    "Paidwork",
-    "https://www.paidwork.com/",
-    "Online tasks and offers"
-   ]
-  ]
- },
- {
-  "group": "Paid surveys and research",
-  "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
-  "sites": [
-   [
-    "CloudResearch Connect",
-    "https://www.cloudresearch.com/connect-for-participants/",
-    "Research participation"
-   ],
-   [
-    "dscout",
-    "https://dscout.com/",
-    "Paid research missions"
-   ],
-   [
-    "MOBROG",
-    "https://www.mobrog.com/",
-    "Surveys"
-   ],
-   [
-    "LifePoints",
-    "https://www.lifepointspanel.com/",
-    "Surveys"
-   ],
-   [
-    "YouGov",
-    "https://yougov.com/",
-    "Surveys and opinions"
-   ],
-   [
-    "Ipsos iSay",
-    "https://www.ipsosisay.com/",
-    "Market research"
-   ],
-   [
-    "Toluna Influencers",
-    "https://www.toluna.com/",
-    "Surveys"
-   ],
-   [
-    "Prime Opinion",
-    "https://www.primeopinion.com/",
-    "Surveys"
-   ],
-   [
-    "AttaPoll",
-    "https://www.attapoll.com/",
-    "Surveys"
-   ],
-   [
-    "Web Usability",
-    "https://www.webusability.co.uk/be-a-tester/",
-    "Website testing"
-   ],
-   [
-    "Crux Product Design",
-    "https://cruxproductdesign.com/research-recruitment/",
-    "Product research"
-   ],
-   [
-    "Participation Studio – The Collective",
-    "https://participationstudio.co.uk/the-collective/",
-    "Paid studies"
-   ]
-  ]
- },
- {
   "group": "Transcription and translation",
   "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
   "sites": [
@@ -784,26 +581,6 @@ window.HQ_SITES = [
     "Scribie",
     "https://scribie.com/freelancer",
     "Audio transcription"
-   ],
-   [
-    "Speechpad",
-    "https://www.speechpad.com/",
-    "Transcription and captions"
-   ],
-   [
-    "CastingWords",
-    "https://castingwords.com/",
-    "Transcription"
-   ],
-   [
-    "Daily Transcription",
-    "https://dailytranscription.com/",
-    "Transcription"
-   ],
-   [
-    "Smartcat",
-    "https://www.smartcat.com/",
-    "Translation and language work"
    ],
    [
     "Translated",
@@ -821,11 +598,6 @@ window.HQ_SITES = [
   "group": "Remote employment",
   "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
   "sites": [
-   [
-    "FlexJobs",
-    "https://www.flexjobs.com/",
-    "Flexible and remote jobs"
-   ],
    [
     "Remote.co",
     "https://remote.co/",
@@ -860,11 +632,6 @@ window.HQ_SITES = [
     "SkipTheDrive",
     "https://www.skipthedrive.com/",
     "Work-from-home jobs"
-   ],
-   [
-    "Virtual Vocations",
-    "https://www.virtualvocations.com/",
-    "Telecommuting jobs"
    ],
    [
     "Jobgether",
@@ -918,29 +685,9 @@ window.HQ_SITES = [
   "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
   "sites": [
    [
-    "Time Etc",
-    "https://www.timeetc.com/",
-    "Virtual assistant"
-   ],
-   [
-    "Wing Assistant",
-    "https://wingassistant.com/",
-    "Administrative work"
-   ],
-   [
-    "MyOutDesk",
-    "https://www.myoutdesk.com/",
-    "Virtual assistance"
-   ],
-   [
     "Prialto",
     "https://www.prialto.com/",
     "Executive assistant"
-   ],
-   [
-    "Fancy Hands",
-    "https://www.fancyhands.com/",
-    "Small administrative tasks"
    ],
    [
     "Magic",
@@ -951,11 +698,6 @@ window.HQ_SITES = [
     "Support Shepherd",
     "https://supportshepherd.com/",
     "Remote staffing"
-   ],
-   [
-    "Athena",
-    "https://athena.com/",
-    "Executive assistance"
    ]
   ]
  },
@@ -979,16 +721,6 @@ window.HQ_SITES = [
     "Online tutoring"
    ],
    [
-    "Tutor.com",
-    "https://www.tutor.com/",
-    "Academic tutoring"
-   ],
-   [
-    "Wyzant",
-    "https://www.wyzant.com/",
-    "Online tutoring"
-   ],
-   [
     "Outschool",
     "https://outschool.com/",
     "Online classes"
@@ -1007,11 +739,6 @@ window.HQ_SITES = [
     "Chegg",
     "https://www.chegg.com/",
     "Educational services"
-   ],
-   [
-    "Course Hero",
-    "https://www.coursehero.com/",
-    "Educational assistance"
    ]
   ]
  },
@@ -1030,11 +757,6 @@ window.HQ_SITES = [
     "Article writing"
    ],
    [
-    "WriterAccess",
-    "https://www.writeraccess.com/",
-    "Content writing"
-   ],
-   [
     "Compose.ly",
     "https://compose.ly/",
     "Professional writing"
@@ -1043,16 +765,6 @@ window.HQ_SITES = [
     "nDash",
     "https://www.ndash.com/",
     "Freelance writing"
-   ],
-   [
-    "Scripted",
-    "https://www.scripted.com/",
-    "Content writing"
-   ],
-   [
-    "Verblio",
-    "https://www.verblio.com/",
-    "Blog writing"
    ],
    [
     "Textbroker",
@@ -1104,22 +816,6 @@ window.HQ_SITES = [
     "CodinGame",
     "https://www.codingame.com/",
     "Coding competitions"
-   ]
-  ]
- },
- {
-  "group": "UK-focused opportunities",
-  "note": "From your directory. Check country eligibility, fees and payment terms on each site.",
-  "sites": [
-   [
-    "University Transcription Services",
-    "https://universitytranscriptions.co.uk/jobs/",
-    "Academic transcription"
-   ],
-   [
-    "Clear Voice",
-    "https://clearvoice.org.uk/careers/linguist-careers/",
-    "Interpreting, translation and transcription"
    ]
   ]
  }
