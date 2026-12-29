@@ -157,6 +157,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .bidrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bst{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card);color:var(--mute)}
 .bst.Approved{background:var(--amber-soft);color:light-dark(#8a5a00,#f5c25b)}.bst.Submitted{background:var(--acc-soft);color:var(--acc-ink)}.bst.Won{background:var(--ok-soft);color:var(--ok)}
+.kinds{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}.kinds button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:500;cursor:pointer}.kinds button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kinds .n{opacity:.6;margin-left:4px}.kdesc{margin:-6px 0 12px;color:var(--mute);font-size:13px}
 #bidOv .dlg{width:min(720px,100%)}#bidText{min-height:260px}
 @media(max-width:760px){.wf{grid-template-columns:1fr 1fr}.wf input{grid-column:1/-1}}
 @media(min-width:700px){.ov{align-items:center}}
@@ -213,7 +214,7 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 <section data-v="bids">
   <div class="bar"><h2>Bids</h2><a class="callbtn" id="callClaude" href="https://claude.ai/artifact/NgLUKgeSqQL8hJyLgtM154" target="_blank" rel="noopener noreferrer">Send approved bids to Claude</a></div>
   <p class="note">Every bid you draft. <b>Approved</b> bids wait for Claude. Press <b>Send approved bids to Claude</b> (keep Chrome open and signed in to the sites): Claude submits exactly the text, amount and days shown here, marks them Submitted and reports back in the HQ chat. Nothing is sent without your approval.</p>
-  <div id="bids"></div>
+  <div class="kinds" id="bidKinds" role="tablist" aria-label="Kind of work"></div><p class="kdesc" id="bidKdesc"></p><div id="bids"></div>
 </section>
 
 <section data-v="sites">
@@ -526,6 +527,9 @@ const bidOf=k=>D.bids.find(b=>b.gk===k);
 const B=(()=>{
   let cur=null,ctl=null;
   const STATUS=['Draft','Approved','Submitted','Replied','Won','Lost','Skipped'];
+  const KINDS=[['project','Projects','One-off client projects you quote a price for.'],['position','Freelance positions','Ongoing remote roles and contracts (hourly or part-time), such as Turing, Mercor or long-term client teams.'],['job','Jobs','Remote jobs at companies, full-time or part-time, from job boards like Himalayas, Jobgether and Wellfound.'],['service','Services','Services and gigs you list for buyers to order, such as Fiverr gigs or Truelancer services.'],['other','Other','Anything else: tasks, tests, research studies.']];
+  const kindOf=b=>b.kind||(/wellfound|himalayas|jobgether|welcome to the jungle|dailyremote/i.test((b.site||'')+' '+(b.url||''))?'job':/turing|mercor|micro1|alignerr|outlier|dataannotation|toptal|arc\.dev|lemon|proxify|braintrust/i.test((b.site||'')+' '+(b.url||''))||/ongoing|long.?term|part.?time|full.?time|senior .*engineer|position|role\b/i.test(b.title||'')?'position':/fiverr|gig|i will |service package/i.test((b.site||'')+' '+(b.title||''))?'service':'project');
+  let bidKind=localStorage.getItem('hq-bidkind')||'project';
   const brief=g=>`Project: ${g.t}\nSite: ${W.SRC[g.s]||g.s}${g.c?', posted by '+g.c:''}\n${g.p?'Their budget: '+g.p+'\n':''}Brief: ${g.x||'(only the title is known)'}`;
   async function draft(g){
     const sample=await claude.use('sample');if(!sample){$('bidNote').textContent='AI not available.';return}
@@ -553,10 +557,15 @@ const B=(()=>{
   $('bidCopy').onclick=async()=>{if(!cur)return;try{await navigator.clipboard.writeText($('bidText').value)}catch{};window.open(cur.g.u,'_blank','noopener');await save('Draft');flash('Proposal copied. Paste it on the site, then mark it Submitted in Bids.')};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
   function draw(){const na=D.bids.filter(b=>b.status==='Approved').length;$('callClaude').textContent=na?`Send ${na} approved bid${na>1?'s':''} to Claude`:'No approved bids yet';$('callClaude').setAttribute('aria-disabled',na?'false':'true');
-    const L=[...D.bids].sort((a,b)=>STATUS.indexOf(a.status)-STATUS.indexOf(b.status)||(b.updated||0)-(a.updated||0));
-    $('bids').innerHTML=!L.length?'<div class="empty">No bids yet. Press Bid on a project in Find work.</div>':STATUS.map(st=>{const it=L.filter(b=>(b.status||'Draft')===st);return it.length?`<div class="grp">${st} · ${it.length}</div><div class="list">${it.map(b=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="t"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(b.title)}</a></div><div class="s">${esc(b.site)}${b.amount?' · bid '+esc(b.amount):''}${b.days?' · '+esc(b.days)+' days':''}${b.budget?' · budget '+esc(b.budget):''}${b.note?' · '+esc(b.note):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" data-bopen="${esc(b.id)}">Open</button><select data-bst="${esc(b.id)}" aria-label="Status">${STATUS.map(o=>`<option${o===(b.status||'Draft')?' selected':''}>${o}</option>`).join('')}</select></div></div>`).join('')}</div>`:''}).join('')}
+    const cnt=k=>D.bids.filter(b=>kindOf(b)===k&&!['Lost','Skipped'].includes(b.status)).length;
+    $('bidKinds').innerHTML=KINDS.map(([k,l])=>`<button role="tab" data-kind="${k}" aria-selected="${k===bidKind}">${l}<span class="n">${cnt(k)}</span></button>`).join('');
+    $('bidKdesc').textContent=(KINDS.find(x=>x[0]===bidKind)||KINDS[0])[2];
+    const L=[...D.bids].filter(b=>kindOf(b)===bidKind).sort((a,b)=>STATUS.indexOf(a.status)-STATUS.indexOf(b.status)||(b.updated||0)-(a.updated||0));
+    $('bids').innerHTML=!L.length?'<div class="empty">Nothing here yet.</div>':STATUS.map(st=>{const it=L.filter(b=>(b.status||'Draft')===st);return it.length?`<div class="grp">${st} · ${it.length}</div><div class="list">${it.map(b=>`<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="t"><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(b.title)}</a></div><div class="s">${esc(b.site)}${b.amount?' · bid '+esc(b.amount):''}${b.days?' · '+esc(b.days)+' days':''}${b.budget?' · budget '+esc(b.budget):''}${b.note?' · '+esc(b.note):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="ghost" data-bopen="${esc(b.id)}">Open</button><select data-bkind="${esc(b.id)}" aria-label="Kind">${KINDS.map(([k,l])=>`<option value="${k}"${k===kindOf(b)?' selected':''}>${l}</option>`).join('')}</select><select data-bst="${esc(b.id)}" aria-label="Status">${STATUS.map(o=>`<option${o===(b.status||'Draft')?' selected':''}>${o}</option>`).join('')}</select></div></div>`).join('')}</div>`:''}).join('')}
   $('bids').addEventListener('click',e=>{const x=e.target.closest('[data-bopen]');if(!x)return;const b=D.bids.find(y=>y.id===x.dataset.bopen);if(!b)return;
     const g=W.find(b.gk)||{k:b.gk,t:b.title,u:b.url,s:'',p:b.budget,x:''};if(!W.SRC[g.s])g.s=b.site;open(g)});
+  $('bidKinds').addEventListener('click',e=>{const x=e.target.closest('[data-kind]');if(!x)return;bidKind=x.dataset.kind;localStorage.setItem('hq-bidkind',bidKind);draw()});
+  $('bids').addEventListener('change',async e=>{const y=e.target.closest('[data-bkind]');if(y){const b=D.bids.find(z=>z.id===y.dataset.bkind);if(b)await put('bids',{...b,kind:y.value,updated:Date.now()});return}});
   $('bids').addEventListener('change',async e=>{const x=e.target.closest('[data-bst]');if(!x)return;const b=D.bids.find(y=>y.id===x.dataset.bst);if(!b)return;await put('bids',{...b,status:x.value,updated:Date.now()});
     if(x.value==='Won'&&!D.projects.some(p=>p.bidId===b.id)){await put('projects',{id:id(),bidId:b.id,title:b.title,client:'',site:b.site,url:b.url,price:b.amount||'',paid:'',deadline:'',status:'Starting',tasks:(b.estimate||'').split('\n').filter(l=>l.startsWith('- ')).map(l=>'[ ] '+l.slice(2)).join('\n'),notes:b.proposal?'What I promised:\n'+b.proposal:'',created:Date.now()});flash('Won! Added to Projects.')}});
   return{open,draw};
