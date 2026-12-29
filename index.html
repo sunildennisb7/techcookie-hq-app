@@ -148,6 +148,10 @@ ul.plain li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 #work{display:grid;gap:10px}
 .gig{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:8px;box-shadow:var(--shadow);transition:border-color .15s}
 .gig:hover{border-color:color-mix(in srgb,var(--ink) 18%,var(--line))}
+.list.sq{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.list.sq>.gig{aspect-ratio:1/1;overflow:auto;align-content:start;min-width:0}
+.list.sq>.gig textarea{min-height:80px!important}
+@media (max-width:520px){.list.sq>.gig{aspect-ratio:auto}}
 .gig h3{font:600 15.5px/1.35 Inter,sans-serif;letter-spacing:-.01em}.gig h3 a{color:inherit;text-decoration:none}.gig h3 a:hover{text-decoration:underline}
 .gig .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .gig .x{font-size:13.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -585,7 +589,7 @@ const B=(()=>{
 // Messages
 const MSG_ST=['New','Draft','Approved','Sent','Done'];
 function drawMsgs(){if($('msgs').contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;const L=[...D.messages].sort((a,b)=>MSG_ST.indexOf(a.status||'New')-MSG_ST.indexOf(b.status||'New')||(b.date||'').localeCompare(a.date||''));
-  $('msgs').innerHTML=!L.length?'<div class="empty">No replies yet. When clients answer your bids, they show up here.</div>':`<div class="list">${L.map(m=>`<article class="gig"><div class="chips"><span class="bst ${esc(m.status==='Approved'?'Approved':m.status==='Sent'?'Submitted':'')}">${esc(m.status||'New')}</span><span class="due">${esc(m.site||'')}${m.from?' · '+esc(m.from):''}${m.date?' · '+esc(fd(m.date.slice(0,10))):''}</span>${m.needsReply?'<span class="chip m">Needs a reply</span>':''}</div>
+  $('msgs').innerHTML=!L.length?'<div class="empty">No replies yet. When clients answer your bids, they show up here.</div>':`<div class="list sq">${L.map(m=>`<article class="gig"><div class="chips"><span class="bst ${esc(m.status==='Approved'?'Approved':m.status==='Sent'?'Submitted':'')}">${esc(m.status||'New')}</span><span class="due">${esc(m.site||'')}${m.from?' · '+esc(m.from):''}${m.date?' · '+esc(fd(m.date.slice(0,10))):''}</span>${m.needsReply?'<span class="chip m">Needs a reply</span>':''}</div>
     <h3>${m.url&&/^https:/.test(m.url)?`<a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.subject||'Message')}</a>`:esc(m.subject||'Message')}</h3><div style="white-space:pre-wrap;font-size:14px">${esc((m.text||'').slice(0,1500))}</div>
     <div class="fld" style="margin-top:6px"><label for="mr_${esc(m.id)}">Your reply</label><textarea id="mr_${esc(m.id)}" data-mtext="${esc(m.id)}" style="min-height:110px">${esc(m.draft||'')}</textarea></div>
     <div class="acts"><button type="button" data-mdraft="${esc(m.id)}">Draft with AI</button><button type="button" data-msave="${esc(m.id)}">Save</button><button type="button" class="pri" data-mok="${esc(m.id)}">Approve for Claude to send</button><button type="button" data-mdone="${esc(m.id)}">Mark done</button></div></article>`).join('')}</div>`}
@@ -602,7 +606,7 @@ const money=v=>{const m=String(v||'').replace(/,/g,'').match(/([£$€₹])?\s?(
 const P_ST=['Approve delivery','Claude: work on it','In progress','Starting','Client review','Delivered','Paid','Cancelled'];
 function drawProjs(){const L=[...D.projects].sort((a,b)=>P_ST.indexOf(a.status||'Starting')-P_ST.indexOf(b.status||'Starting')||(a.deadline||'9').localeCompare(b.deadline||'9'));
   const live=D.projects.filter(p=>p.status!=='Cancelled');$('moneyPaid').textContent=gbp(live.reduce((a,p)=>a+money(p.paid),0));$('moneyDue').textContent=gbp(live.reduce((a,p)=>a+Math.max(0,money(p.price)-money(p.paid)),0));
-  $('projs').innerHTML=!L.length?'<div class="empty">No projects yet. When a bid is Won, it appears here.</div>':`<div class="list">${L.map(p=>{const t=(p.tasks||'').split('\n').filter(x=>x.trim());const dn=t.filter(x=>/^\[x\]/i.test(x.trim())).length;
+  $('projs').innerHTML=!L.length?'<div class="empty">No projects yet. When a bid is Won, it appears here.</div>':`<div class="list sq">${L.map(p=>{const t=(p.tasks||'').split('\n').filter(x=>x.trim());const dn=t.filter(x=>/^\[x\]/i.test(x.trim())).length;
     return `<article class="gig"><div class="chips"><span class="bst ${p.status==='Paid'?'Won':p.status==='Delivered'?'Submitted':/Claude|Approve/.test(p.status||'')?'Approved':''}">${esc(p.status||'Starting')}</span><span class="due">${esc(p.site||'')}${p.client?' · '+esc(p.client):''}${p.price?' · '+esc(p.price):''}${p.paid?' · paid '+esc(p.paid):''}</span>${p.deadline?dueTag(p.deadline):''}</div>
     <h3>${p.url&&/^https:/.test(p.url)?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>`:esc(p.title)}</h3>
     ${t.length?`<div class="track" style="height:8px"><i style="width:${dn/t.length*100}%"></i></div><ul class="plain" style="font-size:14px">${t.map((x,i)=>`<li><input type="checkbox" data-ptask="${esc(p.id)}:${i}" ${/^\[x\]/i.test(x.trim())?'checked':''} style="width:20px;height:20px;min-height:0" aria-label="Done"><span>${esc(x.trim().replace(/^\[[ x]\]\s*/i,''))}</span></li>`).join('')}</ul>`:''}
